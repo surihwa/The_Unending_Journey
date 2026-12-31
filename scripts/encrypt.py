@@ -31,8 +31,6 @@ RAW_PATH = ROOT / "data" / "secret_raw.json"
 ENCRYPTED_PATH = ROOT / "data" / "secret.enc.json"
 
 ITERATIONS = 600_000
-# 암호문은 누구나 내려받아 무제한으로 대입해 볼 수 있으므로 짧은 비밀번호를 막는다.
-MIN_PASSWORD_LENGTH = 12
 PADDING_BLOCK = 4096
 
 
@@ -44,8 +42,8 @@ def read_password():
             sys.exit("두 비밀번호가 다릅니다. 파일을 쓰지 않았습니다.")
     # 한글 비밀번호가 운영체제마다 다른 바이트가 되지 않도록 NFC로 맞춘다. app.js도 같다.
     password = unicodedata.normalize("NFC", password)
-    if len(password) < MIN_PASSWORD_LENGTH:
-        sys.exit(f"비밀번호는 {MIN_PASSWORD_LENGTH}자 이상이어야 합니다. 파일을 쓰지 않았습니다.")
+    if not password:
+        sys.exit("비밀번호가 비어 있습니다. 파일을 쓰지 않았습니다.")
     return password
 
 
