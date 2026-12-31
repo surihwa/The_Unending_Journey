@@ -1,0 +1,327 @@
+"""content/의 마크다운을 정적 사이트용 JSON으로 변환한다.
+
+    pip install -r scripts/requirements.txt
+    python scripts/build.py
+
+출력
+    data/archive.json     공개 데이터
+    data/secret_raw.json  비공개 원본. 암호화 전 임시 파일이며 .gitignore 대상이다.
+
+공개 데이터는 공개 문서만으로 만든다. 비공개 문서는 공개 문서의 역참조에도
+나타나지 않으며, 공개 문서가 비공개 문서를 링크하면 빌드를 중단한다.
+오류가 하나라도 있으면 어떤 파일도 쓰지 않는다.
+"""
+
+import json
+import re
+import sys
+import unicodedata
+import xml.etree.ElementTree as etree
+from pathlib import Path
+
+try:
+    import markdown
+    import yaml
+    from markdown.extensions import Extension
+    from markdown.extensions.toc import TocExtension, slugify_unicode
+    from markdown.inlinepatterns import InlineProcessor
+    from markdown.preprocessors import Preprocessor
+except ModuleNotFoundError as exc:
+    sys.exit(f"{exc.name} 모듈이 없습니다. 먼저 실행하세요: "
+             "python -m pip install -r scripts/requirements.txt")
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+ARCHIVE_PATH = ROOT / "data" / "archive.json"
+SECRET_PATH = ROOT / "data" / "secret_raw.json"
+
+PUBLIC_SECTIONS = ("characters", "relations", "timeline", "au-if")
+SECRET_SECTIONS = ("secret/au-if", "secret/r19")
+
+REQUIRED = {
+    "characters": ("id", "name", "theme_color", "status"),
+    "relations": ("id", "title", "members", "type"),
+    "timeline": ("order", "era", "title", "members"),
+    "au-if": ("type", "title", "members"),
+    "secret/au-if": ("id", "category", "type", "title", "members"),
+    "secret/r19": ("id", "category", "title", "members"),
+}
+ALLOWED = {
+    "relations": {"type": ("pair", "group")},
+    "au-if": {"type": ("if", "au")},
+    "secret/au-if": {"type": ("if", "au"), "category": ("au-if",)},
+    "secret/r19": {"category": ("r19",)},
+}
+
+FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)(.*)\Z", re.S | re.M)
+HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
+WIKILINK = r"\[\[([^\[\]\n]+)\]\]"
+
+errors = []
+warnings = []
+
+
+# --- 읽기와 검증 ---------------------------------------------------------
+
+def load_section(section):
+    docs = []
+    for path in sorted((CONTENT / section).glob("*.md")):
+        doc = load_doc(path, section)
+        if doc:
+            docs.append(doc)
+    if section == "timeline":
+        docs.sort(key=lambda d: (d["meta"]["order"], d["id"]))
+    return docs
+
+
+def load_doc(path, section):
+    file = path.relative_to(ROOT).as_posix()
+    # utf-8-sig: 메모장 등이 붙이는 BOM을 허용한다.
+    match = FRONTMATTER.match(path.read_text(encoding="utf-8-sig"))
+    if not match:
+        errors.append(f"{file}: 맨 위에 ---로 감싼 Frontmatter가 없습니다.")
+        return None
+    try:
+        meta = yaml.safe_load(match[1])
+    except yaml.YAMLError as exc:
+        errors.append(f"{file}: Frontmatter 문법 오류: {exc}")
+        return None
+    if not isinstance(meta, dict):
+        errors.append(f"{file}: Frontmatter는 '필드: 값' 형식이어야 합니다.")
+        return None
+
+    problems = validate(meta, section)
+    if problems:
+        errors.extend(f"{file}: {p}" for p in problems)
+        return None
+
+    return {
+        "id": meta.get("id", path.stem),  # timeline과 au-if는 파일명이 id다.
+        "section": section,
+        "file": file,
+        "title": meta.get("name") or meta["title"],
+        "meta": meta,
+        "markdown": match[2].strip(),
+    }
+
+
+def validate(meta, section):
+    problems = []
+    for field in REQUIRED[section]:
+        if meta.get(field) in (None, "", []):
+            hint = " (#으로 시작하는 값은 따옴표로 감싸야 합니다)" if field == "theme_color" else ""
+            problems.append(f"'{field}' 값이 없습니다.{hint}")
+    for field in ("id", "name", "title", "branch_from", "linked_public", "theme_color"):
+        if meta.get(field) is not None and not isinstance(meta[field], str):
+            problems.append(f"'{field}' 값은 문자열이어야 합니다. 따옴표로 감싸세요.")
+    for field, allowed in ALLOWED.get(section, {}).items():
+        if meta.get(field) is not None and meta[field] not in allowed:
+            problems.append(f"'{field}' 값은 {' 또는 '.join(allowed)}여야 합니다.")
+    members = meta.get("members")
+    if members and not (isinstance(members, list) and all(isinstance(m, str) for m in members)):
+        problems.append("'members'는 [id, id] 형식의 목록이어야 합니다.")
+    color = meta.get("theme_color")
+    if isinstance(color, str) and color and not HEX_COLOR.fullmatch(color):
+        problems.append("'theme_color' 값은 \"#RRGGBB\" 형식이어야 합니다.")
+    if section == "timeline" and meta.get("order") is not None and type(meta["order"]) is not int:
+        problems.append("'order' 값은 정수여야 합니다.")
+    if meta.get("type") == "if" and not meta.get("branch_from"):
+        problems.append("type이 if이면 'branch_from'이 필요합니다.")
+    return problems
+
+
+def check_references(public, secret):
+    """id 중복과 다른 문서를 가리키는 Frontmatter 필드를 검사한다."""
+    seen = {}
+    for doc in public + secret:
+        if doc["id"] in seen:
+            errors.append(f"{doc['file']}: id '{doc['id']}'가 {seen[doc['id']]}와 중복됩니다.")
+        seen.setdefault(doc["id"], doc["file"])
+
+    ids = {s: {d["id"] for d in public if d["section"] == s} for s in PUBLIC_SECTIONS}
+    public_ids = set().union(*ids.values())
+    for doc in public + secret:
+        meta = doc["meta"]
+        for member in meta.get("members") or []:
+            if member not in ids["characters"]:
+                errors.append(f"{doc['file']}: members의 '{member}'에 해당하는 인물 문서가 없습니다.")
+        branch = meta.get("branch_from")
+        if branch and branch not in ids["timeline"]:
+            errors.append(f"{doc['file']}: branch_from '{branch}'에 해당하는 사건 문서가 없습니다.")
+        linked = meta.get("linked_public")
+        if linked and linked not in public_ids:
+            errors.append(f"{doc['file']}: linked_public '{linked}'에 해당하는 공개 문서가 없습니다.")
+
+
+def check_unread_files(docs_dirs):
+    for path in sorted(CONTENT.rglob("*.md")):
+        if path.parent.relative_to(CONTENT).as_posix() not in docs_dirs:
+            warnings.append(f"{path.relative_to(ROOT).as_posix()}: 섹션 폴더 바로 아래가 아니라서 제외했습니다.")
+
+
+# --- 위키링크와 본문 변환 ------------------------------------------------
+
+def normalize(text):
+    return unicodedata.normalize("NFC", text).strip()
+
+
+class LinkIndex:
+    """위키링크 대상을 id 또는 이름·제목으로 찾는다. id가 우선한다."""
+
+    def __init__(self, docs):
+        self.by_id = {normalize(d["id"]): d for d in docs}
+        self.by_title = {}
+        for doc in docs:
+            self.by_title.setdefault(normalize(doc["title"]), []).append(doc)
+
+    def find(self, target):
+        key = normalize(target)
+        if key in self.by_id:
+            return [self.by_id[key]]
+        return self.by_title.get(key, [])
+
+
+class WikiLinkProcessor(InlineProcessor):
+    def __init__(self, md, doc, index, secret_index):
+        super().__init__(WIKILINK, md)
+        self.doc = doc
+        self.index = index
+        self.secret_index = secret_index
+        self.links = []
+
+    def handleMatch(self, m, data):
+        target = m[1].strip()
+        found = self.index.find(target)
+        file = self.doc["file"]
+        if len(found) == 1:
+            dest = found[0]
+            if dest["id"] != self.doc["id"] and dest["id"] not in self.links:
+                self.links.append(dest["id"])
+            el = etree.Element("a", {
+                "class": "wikilink",
+                "href": f"#/{dest['section']}/{dest['id']}",
+                "data-id": dest["id"],
+                "data-section": dest["section"],
+            })
+            el.text = dest["title"]
+            return el, m.start(0), m.end(0)
+
+        if found:
+            errors.append(f"{file}: [[{target}]]와 이름이 같은 문서가 여러 개입니다. id로 적으세요: "
+                          + ", ".join(d["id"] for d in found))
+        elif self.secret_index and self.secret_index.find(target):
+            errors.append(f"{file}: 공개 문서에서 비공개 문서 [[{target}]]를 링크했습니다.")
+        else:
+            warnings.append(f"{file}: [[{target}]]에 해당하는 문서가 없습니다.")
+        el = etree.Element("span", {"class": "wikilink-missing"})
+        el.text = target
+        return el, m.start(0), m.end(0)
+
+
+class DetailsPreprocessor(Preprocessor):
+    """<details> 안의 마크다운도 변환되도록 md_in_html용 속성을 붙인다."""
+
+    def run(self, lines):
+        text = "\n".join(lines)
+        text = re.sub(r"^<details(?![^>]*\bmarkdown=)(?=[\s>])", '<details markdown="block"', text, flags=re.M)
+        text = re.sub(r"^<summary(?![^>]*\bmarkdown=)(?=[\s>])", '<summary markdown="span"', text, flags=re.M)
+        return text.split("\n")
+
+
+class ArchiveExtension(Extension):
+    def __init__(self, doc, index, secret_index):
+        super().__init__()
+        self.args = (doc, index, secret_index)
+
+    def extendMarkdown(self, md):
+        self.wikilinks = WikiLinkProcessor(md, *self.args)
+        # 인라인 코드(190)보다 늦고 일반 링크(160)보다 먼저 처리한다.
+        md.inlinePatterns.register(self.wikilinks, "wikilink", 175)
+        # 코드 블록(25)보다 늦고 HTML 블록(20)보다 먼저 처리한다.
+        md.preprocessors.register(DetailsPreprocessor(md), "details", 22)
+
+
+def render(doc, index, secret_index=None):
+    extension = ArchiveExtension(doc, index, secret_index)
+    md = markdown.Markdown(extensions=[
+        "tables", "fenced_code", "md_in_html",
+        TocExtension(slugify=slugify_unicode, toc_depth="2-3"),
+        extension,
+    ])
+    doc["html"] = md.convert(doc["markdown"])
+    doc["toc"] = flatten_toc(md.toc_tokens)
+    doc["links"] = extension.wikilinks.links
+
+
+def flatten_toc(tokens):
+    flat = []
+    for token in tokens:
+        flat.append({"level": token["level"], "id": token["id"], "title": token["name"]})
+        flat.extend(flatten_toc(token["children"]))
+    return flat
+
+
+# --- 역참조 --------------------------------------------------------------
+
+def add_backlinks(public):
+    """인물마다 자신을 참조하는 공개 문서를 모은다.
+
+    사건과 AU/IF는 members 또는 본문 링크로 연결된다. 조합은 members만 소속으로
+    보고, 본문에서 언급만 한 관계·인물 문서는 mentions에 따로 둔다.
+    """
+    for character in public:
+        if character["section"] != "characters":
+            continue
+        cid = character["id"]
+        backlinks = {"relations": [], "timeline": [], "au-if": [], "mentions": []}
+        for doc in public:
+            section = doc["section"]
+            is_member = cid in (doc["meta"].get("members") or [])
+            if not is_member and cid not in doc["links"]:
+                continue
+            group = section if is_member or section in ("timeline", "au-if") else "mentions"
+            backlinks[group].append({"id": doc["id"], "section": section, "title": doc["title"]})
+        character["backlinks"] = backlinks
+
+
+# --- 출력 ----------------------------------------------------------------
+
+def write_json(path, docs, sections):
+    data = {"sections": {s: [d for d in docs if d["section"] == s] for s in sections}}
+    text = json.dumps(data, ensure_ascii=False, indent=2, default=str)
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
+    print(f"{path.relative_to(ROOT).as_posix()}: 문서 {len(docs)}개")
+
+
+def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
+
+    public = [d for s in PUBLIC_SECTIONS for d in load_section(s)]
+    secret = [d for s in SECRET_SECTIONS for d in load_section(s)]
+    check_references(public, secret)
+    check_unread_files(PUBLIC_SECTIONS + SECRET_SECTIONS)
+
+    if not errors:
+        public_index, secret_index = LinkIndex(public), LinkIndex(secret)
+        for doc in public:
+            render(doc, public_index, secret_index)
+        all_index = LinkIndex(public + secret)
+        for doc in secret:
+            render(doc, all_index)
+        add_backlinks(public)
+
+    for message in dict.fromkeys(warnings):
+        print(f"[경고] {message}", file=sys.stderr)
+    if errors:
+        for message in dict.fromkeys(errors):
+            print(f"[오류] {message}", file=sys.stderr)
+        sys.exit("빌드를 중단했습니다. 파일을 쓰지 않았습니다.")
+
+    write_json(ARCHIVE_PATH, public, PUBLIC_SECTIONS)
+    write_json(SECRET_PATH, secret, SECRET_SECTIONS)
+
+
+if __name__ == "__main__":
+    main()

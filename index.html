@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>추억의 일기장</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="data/archive.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/">추억의 일기장</a>
+    <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="sidebar">메뉴</button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <a class="site-title" href="#/">추억의 일기장</a>
+      <input type="search" id="search" placeholder="문서 검색" aria-label="문서 검색" autocomplete="off">
+      <div id="search-results" hidden></div>
+      <nav id="menu" aria-label="섹션"></nav>
+    </aside>
+
+    <div class="content">
+      <main id="main"><p class="muted">불러오는 중</p></main>
+      <nav class="toc" id="toc" aria-label="목차"></nav>
+    </div>
+  </div>
+
+  <noscript>이 사이트를 보려면 자바스크립트가 필요합니다.</noscript>
+</body>
+</html>

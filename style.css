@@ -1,0 +1,335 @@
+/* 캐릭터 테마색은 app.js가 배경색·테두리색으로만 지정한다. 글자색에는 쓰지 않는다. */
+
+:root {
+  --text: #000000;
+  --muted: #555555;
+  --line: #E5E5E5;
+  --accent: #000000; /* 인물 문서에서만 테마색으로 바뀐다. */
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: #FFFFFF;
+  color: var(--text);
+  font: 400 16px/1.75 "Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+a { color: var(--text); }
+:focus-visible { outline: 2px solid #000000; outline-offset: 2px; }
+
+.muted { color: var(--muted); }
+
+/* --- 레이아웃 --- */
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 24px 16px;
+  border-right: 1px solid var(--line);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 760px) 180px;
+  justify-content: center;
+  gap: 48px;
+  padding: 48px 32px 96px;
+}
+
+.topbar { display: none; }
+
+/* --- 사이드바 --- */
+
+.site-title {
+  display: block;
+  margin-bottom: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+#search {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #FFFFFF;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+#search::placeholder { color: var(--muted); opacity: 1; }
+
+.sidebar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sidebar li ul { margin: 2px 0 10px 12px; }
+
+.nav-link {
+  position: relative;
+  display: block;
+  padding: 4px 0 4px 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.sidebar li ul .nav-link { font-size: 14px; }
+.nav-link:hover { text-decoration: underline; }
+.nav-link.open, .nav-link[aria-current] { font-weight: 600; }
+
+.sub {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+#search-results p { margin: 0 0 8px; font-size: 13px; }
+
+/* --- 테마색 바: 색마다 단색 칸을 하나씩 나란히 붙인다. --- */
+
+.bar { display: flex; }
+.bar > span { flex: 1; }
+
+.bar-active {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  flex-direction: column;
+}
+.bar-title {
+  width: max-content;
+  height: 4px;
+  margin-bottom: 16px;
+}
+.bar-title > span { flex: none; width: 48px; }
+.bar-infobox { height: 3px; }
+
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 0.12em;
+}
+.character-link { white-space: nowrap; }
+
+/* --- 문서 --- */
+
+h1, h2, h3, h4 { line-height: 1.4; }
+h1 {
+  margin: 0 0 24px;
+  font-size: 30px;
+  font-weight: 700;
+}
+h1:focus { outline: none; }
+h1 .sub { margin-left: 6px; font-size: 15px; }
+h2 {
+  margin: 48px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 22px;
+  font-weight: 600;
+}
+h3 { margin: 32px 0 12px; font-size: 18px; font-weight: 600; }
+h4 { margin: 24px 0 8px; font-size: 16px; font-weight: 600; }
+h2, h3 { scroll-margin-top: 24px; }
+
+.lock { font-size: 18px; text-decoration: none; }
+
+main a { text-decoration-color: #999999; text-underline-offset: 3px; }
+main a:hover { text-decoration-color: #000000; }
+.wikilink-missing { border-bottom: 1px dashed #999999; }
+
+main img { max-width: 100%; height: auto; }
+
+blockquote {
+  margin: 20px 0;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--accent);
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+th { font-weight: 600; }
+.table-wrap { margin: 20px 0; overflow-x: auto; }
+
+pre {
+  padding: 16px;
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  line-height: 1.6;
+}
+code { font-size: 14px; }
+
+hr { margin: 32px 0; border: 0; border-top: 1px solid var(--line); }
+
+details {
+  margin: 20px 0;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+}
+summary { font-weight: 600; cursor: pointer; }
+
+/* --- 인포박스 --- */
+
+.infobox { margin-bottom: 40px; font-size: 15px; }
+.infobox th { width: 120px; }
+.infobox-image {
+  display: block;
+  max-height: 480px;
+  margin: 16px auto;
+  border: 1px solid var(--line);
+}
+.people { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 1px solid var(--line);
+  vertical-align: -2px;
+}
+
+/* --- 문서 목록과 역참조 --- */
+
+.doc-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.doc-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.doc-list .sub { font-size: 13px; }
+
+.backlinks { margin-top: 64px; }
+.backlinks h3 { font-size: 16px; }
+.backlinks h3 .sub { margin-left: 4px; }
+
+/* --- 비공개 --- */
+
+.tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs a {
+  margin-bottom: -1px;
+  padding: 8px 0;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+}
+.tabs a[aria-current] { border-bottom-color: #000000; font-weight: 600; }
+
+.password-form { max-width: 360px; }
+.password-form label { display: block; margin-bottom: 6px; font-weight: 600; }
+.password-form div { display: flex; gap: 8px; }
+.password-form input, .password-form button {
+  padding: 8px 12px;
+  border: 1px solid #767676;
+  border-radius: 0;
+  background: #FFFFFF;
+  color: var(--text);
+  font: inherit;
+}
+.password-form input { flex: 1; min-width: 0; }
+.password-form button { flex: none; cursor: pointer; }
+.form-message { min-height: 1.75em; margin: 8px 0 0; }
+
+/* --- 목차 --- */
+
+.toc {
+  position: sticky;
+  top: 48px;
+  align-self: start;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.toc p { margin: 0 0 8px; color: var(--muted); font-weight: 600; }
+.toc ul { margin: 0; padding: 0; list-style: none; }
+.toc li { margin-bottom: 6px; }
+.toc .level-3 { padding-left: 12px; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+/* --- 태블릿: 목차 숨김 --- */
+
+@media (max-width: 1100px) {
+  .content { grid-template-columns: minmax(0, 760px); }
+  .toc { display: none; }
+}
+
+/* --- 모바일: 사이드바를 메뉴 버튼으로 연다. --- */
+
+@media (max-width: 768px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--line);
+    background: #FFFFFF;
+  }
+  .topbar a { font-weight: 700; text-decoration: none; }
+  .topbar button {
+    padding: 4px 12px;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+  }
+
+  .layout { display: block; }
+  .sidebar {
+    display: none;
+    position: fixed;
+    inset: 52px 0 0;
+    z-index: 1;
+    height: auto;
+    padding: 20px;
+    border-right: 0;
+    background: #FFFFFF;
+  }
+  .menu-open .sidebar { display: block; }
+  .menu-open { overflow: hidden; }
+  .site-title { display: none; }
+  .nav-link { padding-top: 7px; padding-bottom: 7px; }
+  #search { font-size: 16px; } /* iOS 자동 확대 방지 */
+
+  .content { padding: 28px 20px 64px; }
+  h1 { font-size: 26px; }
+  h2, h3 { scroll-margin-top: 72px; }
+  .infobox th { width: 96px; }
+}

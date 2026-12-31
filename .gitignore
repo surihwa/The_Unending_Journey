@@ -1,0 +1,12 @@
+# 토토디의 금서고 원본 (Public 저장소 업로드 금지)
+content/secret/
+
+# 로컬 작업용 메모·명세서
+Memo/
+
+# 암호화 전 비공개 데이터 (빌드 임시 파일)
+data/secret_raw*
+
+# 파이썬
+.venv/
+__pycache__/
