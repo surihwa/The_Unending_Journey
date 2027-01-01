@@ -282,6 +282,80 @@ summary { font-weight: 600; cursor: pointer; }
 .category h2 { margin-bottom: 0; }
 .category .doc-list { border-top: 0; } /* 제목 아래 선과 겹치지 않게 한다. */
 
+/* --- 연대기: 시점 | 세로선과 노드 | 사건 --- */
+
+.timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.timeline-head h1 { margin: 0; }
+.toggle { display: flex; margin-left: auto; }
+.toggle button {
+  position: relative;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #FFFFFF;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.toggle button + button { margin-left: -1px; }
+.toggle button[aria-pressed="true"] { z-index: 1; border-color: #000000; color: var(--text); font-weight: 600; }
+
+.timeline, .event-list { margin: 0; padding: 0; list-style: none; }
+.timeline li {
+  display: grid;
+  grid-template-columns: 112px 9px minmax(0, 1fr);
+  column-gap: 20px;
+}
+.event-when {
+  padding-bottom: 28px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 28px;
+  text-align: right;
+}
+.event-node { position: relative; }
+.event-node::before { /* 세로선: 첫 노드에서 시작해 마지막 노드에서 끝난다. */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: var(--line);
+}
+.timeline li:first-child .event-node::before { top: 14px; }
+.timeline li:last-child .event-node::before { bottom: auto; height: 14px; }
+.timeline li:only-child .event-node::before { display: none; }
+.event-node::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #000000;
+}
+.event-node.major::after { border-radius: 0; }
+.event-info { line-height: 28px; }
+.event-info a { font-weight: 600; }
+.event-info p { margin: 0; font-size: 15px; line-height: 1.7; }
+.event-members { width: max-content; max-width: 100%; line-height: 20px; }
+.timeline .event-info { padding-bottom: 28px; }
+.timeline li:last-child > * { padding-bottom: 0; }
+
+.event-list { border-top: 1px solid var(--line); }
+.event-list li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.timeline + .event-list { margin-top: 32px; }
+.era h2 + .event-list { margin-top: -16px; border-top: 0; } /* 제목 아래 선과 겹치지 않게 한다. */
+
 .backlinks { margin-top: 64px; }
 .backlinks h3 { font-size: 16px; }
 .backlinks h3 .sub { margin-left: 4px; }
@@ -389,4 +463,6 @@ summary { font-weight: 600; cursor: pointer; }
   h2, h3 { scroll-margin-top: 72px; }
   .infobox th { width: 96px; }
   .images-1 figure { width: 80%; }
+  .timeline li { grid-template-columns: 68px 9px minmax(0, 1fr); column-gap: 12px; }
+  .event-when { font-size: 13px; }
 }

@@ -34,6 +34,8 @@ const NEUTRAL = "#000000"; // 테마색이 없는 문서의 바 색
 const $ = (id) => document.getElementById(id);
 const docs = new Map(); // id → 문서
 const sections = {}; // 섹션 → 문서 목록
+let eras = []; // 연대기의 시간대 (표시 순서)
+let majorOnly = false; // 연대기에서 주요 사건만 보는지 여부. 다른 문서에 다녀와도 유지한다.
 let current = null; // 현재 그려진 경로
 let secretState = "locked"; // locked → opening → open
 
@@ -71,7 +73,7 @@ function addDocs(newSections) {
   Object.assign(sections, newSections);
   for (const doc of Object.values(newSections).flat()) {
     doc.searchTitle = normalize(`${doc.title} ${doc.id}`);
-    doc.searchText = normalize(`${doc.searchTitle} ${decodeEntities(doc.html)}`);
+    doc.searchText = normalize(`${doc.searchTitle} ${doc.meta.summary || ""} ${decodeEntities(doc.html)}`);
     if (!docs.has(doc.id)) docs.set(doc.id, doc);
   }
 }
@@ -186,7 +188,7 @@ function infoRows(doc) {
     return [["유형", meta.type === "pair" ? "페어" : "다인 조합"], ["참여 인물", people(meta.members)]];
   }
   if (doc.section === "timeline") {
-    return [["시기", String(meta.era)], ["등장 인물", people(meta.members)]];
+    return [["시기", String(meta.era)], ...(meta.when ? [["시점", meta.when]] : []), ["등장 인물", people(meta.members)]];
   }
   if (doc.section === "secret/r19") {
     return [
@@ -306,6 +308,7 @@ function renderDoc(doc) {
 function renderSection(menu, sectionKey) {
   const heading = [h("h1", {}, menu.label, sub(menu.sub)), menu.key === "secret" ? secretTabs(sectionKey) : null];
   const list = sections[sectionKey];
+  if (sectionKey === "timeline") return renderTimelinePage(heading, list);
   if (!list.length) return h("article", {}, heading, h("p", { className: "muted" }, "아직 문서가 없습니다."));
   if (sectionKey !== "characters") return h("article", {}, heading, docList(list));
   // 인물은 분류별로 나누며, 문서가 없는 분류는 표시하지 않는다.
@@ -315,10 +318,51 @@ function renderSection(menu, sectionKey) {
   }));
 }
 
+function renderTimelinePage(heading, list) {
+  const timeline = h("div");
+  const buttons = [[false, "전체"], [true, "주요 사건"]].map(([value, label]) => {
+    const button = h("button", { type: "button" }, label);
+    button.addEventListener("click", () => { majorOnly = value; update(); });
+    return [value, button];
+  });
+  function update() {
+    for (const [value, button] of buttons) button.setAttribute("aria-pressed", String(value === majorOnly));
+    timeline.replaceChildren(...renderTimeline(majorOnly ? list.filter((doc) => doc.meta.major) : list));
+  }
+  update();
+  return h("article", {}, h("div", { className: "timeline-head" }, heading,
+    h("div", { className: "toggle", role: "group", "aria-label": "사건 필터" }, buttons.map(([, button]) => button))), timeline);
+}
+
+// 시간대마다 order가 있는 사건은 세로선 위에, 없는 사건은 그 아래 목록에 둔다.
+// 사건이 없는 시간대도 표시한다. 사건의 순서는 빌드가 정해 둔 그대로 쓴다.
+function renderTimeline(list) {
+  const isOrdered = (doc) => Number.isInteger(doc.meta.order);
+  return eras.map((era) => {
+    const events = list.filter((doc) => doc.meta.era === era);
+    const ordered = events.filter(isOrdered);
+    const others = events.filter((doc) => !isOrdered(doc));
+    return h("section", { className: "era" }, h("h2", {}, era),
+      ordered.length ? h("ol", { className: "timeline" }, ordered.map((doc) => h("li", {},
+        h("span", { className: "event-when" }, doc.meta.when),
+        h("span", { className: `event-node${doc.meta.major ? " major" : ""}`, "aria-hidden": "true" }),
+        eventInfo(doc)))) : null,
+      others.length ? h("ul", { className: "event-list" }, others.map((doc) => h("li", {}, eventInfo(doc)))) : null);
+  });
+}
+
+function eventInfo(doc) {
+  const members = doc.meta.members.map((id) => docs.get(id));
+  const names = members.map((member) => member.title).join(", ");
+  return h("div", { className: "event-info" }, docLink(doc),
+    doc.meta.summary ? h("p", {}, doc.meta.summary) : null,
+    members.length ? h("div", { className: "event-members", role: "img", "aria-label": `등장 인물: ${names}`, title: names }, members.map(dot)) : null);
+}
+
 function docList(list) {
   return h("ul", { className: "doc-list" }, list.map((doc) => {
     const type = doc.meta.type?.toUpperCase();
-    const note = { timeline: doc.meta.era, "au-if": type, "secret/au-if": type }[doc.section];
+    const note = { "au-if": type, "secret/au-if": type }[doc.section];
     return h("li", {}, docLink(doc), note ? sub(String(note)) : null);
   }));
 }
@@ -525,7 +569,9 @@ async function start() {
   try {
     const response = await fetch("data/archive.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    addDocs((await response.json()).sections);
+    const data = await response.json();
+    eras = data.eras;
+    addDocs(data.sections);
   } catch (error) {
     console.error(error);
     $("main").replaceChildren(h("h1", {}, "데이터를 불러오지 못했습니다"), h("p", {}, location.protocol === "file:"

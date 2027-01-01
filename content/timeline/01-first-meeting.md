@@ -1,6 +1,6 @@
 ---
 order: 1
-era: 신생
+era: 신생 에오르제아
 title: 첫 만남
 members: [surihwa, ystola]
 status: active

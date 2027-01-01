@@ -43,16 +43,28 @@ SECRET_SECTIONS = ("secret/au-if", "secret/r19")
 REQUIRED = {
     "characters": ("id", "name", "category", "theme_color"),
     "relations": ("id", "title", "members", "type"),
-    "timeline": ("order", "era", "title", "members"),
+    "timeline": ("era", "title", "members"),
     "au-if": ("type", "title", "members"),
     "secret/au-if": ("id", "category", "type", "title", "members"),
     "secret/r19": ("id", "category", "title", "members"),
 }
 STATUSES = ("active", "draft")  # active만 사이트에 나온다. 모든 문서의 필수 필드다.
 CHARACTER_CATEGORIES = ("main", "sub", "external")  # 인물 도감의 표시 순서
+ERAS = (  # 연대기의 시간대. 적힌 순서대로 모두 표시하며, 화면에는 archive.json으로 전달한다.
+    "고대",
+    "신생 이전",
+    "신생 에오르제아",
+    "창천의 이슈가르드",
+    "홍련의 해방자",
+    "칠흑의 반역자",
+    "효월의 종언",
+    "황금의 유산",
+    "백은의 탐구자",
+)
 ALLOWED = {
     "characters": {"category": CHARACTER_CATEGORIES},
     "relations": {"type": ("pair", "group")},
+    "timeline": {"era": ERAS},
     "au-if": {"type": ("if", "au")},
     "secret/au-if": {"type": ("if", "au"), "category": ("au-if",)},
     "secret/r19": {"category": ("r19",)},
@@ -79,8 +91,14 @@ def load_section(section, drafts):
     if section == "characters":
         docs.sort(key=lambda d: (CHARACTER_CATEGORIES.index(d["meta"]["category"]), d["id"]))
     if section == "timeline":
-        docs.sort(key=lambda d: (d["meta"]["order"], d["id"]))
+        docs.sort(key=timeline_key)
     return docs
+
+
+def timeline_key(doc):
+    """시간대 순서대로, 그 안에서는 order 순서대로 둔다. order가 없는 사건은 뒤에 온다."""
+    order = doc["meta"].get("order")
+    return ERAS.index(doc["meta"]["era"]), order is None, order or 0, doc["id"]
 
 
 def load_doc(path, section):
@@ -130,7 +148,7 @@ def validate(meta, section):
         if meta.get(field) in (None, "", []):
             hint = " (#으로 시작하는 값은 따옴표로 감싸야 합니다)" if field == "theme_color" else ""
             problems.append(f"'{field}' 값이 없습니다.{hint}")
-    for field in ("id", "name", "title", "branch_from", "linked_public", "theme_color"):
+    for field in ("id", "name", "title", "branch_from", "linked_public", "theme_color", "when", "summary"):
         if meta.get(field) is not None and not isinstance(meta[field], str):
             problems.append(f"'{field}' 값은 문자열이어야 합니다. 따옴표로 감싸세요.")
     for field, allowed in {**ALLOWED.get(section, {}), "status": STATUSES}.items():
@@ -144,6 +162,8 @@ def validate(meta, section):
         problems.append("'theme_color' 값은 \"#RRGGBB\" 형식이어야 합니다.")
     if section == "timeline" and meta.get("order") is not None and type(meta["order"]) is not int:
         problems.append("'order' 값은 정수여야 합니다.")
+    if section == "timeline" and not isinstance(meta.get("major"), (bool, type(None))):
+        problems.append("'major' 값은 true 또는 false여야 합니다.")
     if section in PUBLIC_SECTIONS and "secret_exists" in meta:
         problems.append("'secret_exists'는 더 이상 쓰지 않습니다. 공개 문서에는 비공개 문서가 있다는 표시를 남기지 않으니 줄을 지우세요.")
     if meta.get("type") == "if" and not meta.get("branch_from"):
@@ -331,8 +351,8 @@ def add_backlinks(public):
 
 # --- 출력 ----------------------------------------------------------------
 
-def write_json(path, docs, sections):
-    data = {"sections": {s: [d for d in docs if d["section"] == s] for s in sections}}
+def write_json(path, docs, sections, **extra):
+    data = {**extra, "sections": {s: [d for d in docs if d["section"] == s] for s in sections}}
     text = json.dumps(data, ensure_ascii=False, indent=2, default=str)
     path.parent.mkdir(exist_ok=True)
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
@@ -368,7 +388,7 @@ def main():
             print(f"[오류] {message}", file=sys.stderr)
         sys.exit("빌드를 중단했습니다. 파일을 쓰지 않았습니다.")
 
-    write_json(ARCHIVE_PATH, public, PUBLIC_SECTIONS)
+    write_json(ARCHIVE_PATH, public, PUBLIC_SECTIONS, eras=ERAS)
     write_json(SECRET_PATH, secret, SECRET_SECTIONS)
     for doc in public_drafts + secret_drafts:
         print(f"작성 중이라 제외: {doc['file']}")
