@@ -9,6 +9,7 @@
         "meta": {
           "id": "surihwa",
           "name": "서리화",
+          "category": "main",
           "theme_color": "#5B7DB1",
           "status": "active"
         },
@@ -63,6 +64,7 @@
         "meta": {
           "id": "ystola",
           "name": "야슈톨라",
+          "category": "sub",
           "theme_color": "#6E5A7E",
           "status": "active"
         },
@@ -128,8 +130,7 @@
             "surihwa",
             "ystola"
           ],
-          "type": "pair",
-          "secret_exists": true
+          "type": "pair"
         },
         "markdown": "> 테스트용 샘플 문서입니다.\n\n## 호칭·말투\n\n| 화자 | 상대 | 호칭 | 말투 |\n| :--- | :--- | :--- | :--- |\n| [[서리화]] | [[야슈톨라]] | (미정) | (미정) |\n| [[야슈톨라]] | [[서리화]] | (미정) | (미정) |\n\n## 관계성 변화\n\n[[첫 만남]] 이후의 관계 변화가 들어갈 자리입니다.\n\n## 핵심 에피소드\n\n에피소드 내용이 들어갈 자리입니다.",
         "html": "<blockquote>\n<p>테스트용 샘플 문서입니다.</p>\n</blockquote>\n<h2 id=\"호칭말투\">호칭·말투</h2>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">화자</th>\n<th style=\"text-align: left;\">상대</th>\n<th style=\"text-align: left;\">호칭</th>\n<th style=\"text-align: left;\">말투</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a></td>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a></td>\n<td style=\"text-align: left;\">(미정)</td>\n<td style=\"text-align: left;\">(미정)</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a></td>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a></td>\n<td style=\"text-align: left;\">(미정)</td>\n<td style=\"text-align: left;\">(미정)</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"관계성-변화\">관계성 변화</h2>\n<p><a class=\"wikilink\" data-id=\"01-first-meeting\" data-section=\"timeline\" href=\"#/timeline/01-first-meeting\">첫 만남</a> 이후의 관계 변화가 들어갈 자리입니다.</p>\n<h2 id=\"핵심-에피소드\">핵심 에피소드</h2>\n<p>에피소드 내용이 들어갈 자리입니다.</p>",

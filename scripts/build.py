@@ -8,7 +8,8 @@
     data/secret_raw.json  비공개 원본. 암호화 전 임시 파일이며 .gitignore 대상이다.
 
 공개 데이터는 공개 문서만으로 만든다. 비공개 문서는 공개 문서의 역참조에도
-나타나지 않으며, 공개 문서가 비공개 문서를 링크하면 빌드를 중단한다.
+나타나지 않으며, 공개 문서에서 비공개 문서로 이어지는 링크나 표시가 있으면
+빌드를 중단한다. 비공개 문서는 공개 문서를 링크할 수 있다.
 오류가 하나라도 있으면 어떤 파일도 쓰지 않는다.
 """
 
@@ -39,14 +40,16 @@ PUBLIC_SECTIONS = ("characters", "relations", "timeline", "au-if")
 SECRET_SECTIONS = ("secret/au-if", "secret/r19")
 
 REQUIRED = {
-    "characters": ("id", "name", "theme_color", "status"),
+    "characters": ("id", "name", "category", "theme_color", "status"),
     "relations": ("id", "title", "members", "type"),
     "timeline": ("order", "era", "title", "members"),
     "au-if": ("type", "title", "members"),
     "secret/au-if": ("id", "category", "type", "title", "members"),
     "secret/r19": ("id", "category", "title", "members"),
 }
+CHARACTER_CATEGORIES = ("main", "sub", "external")  # 인물 도감의 표시 순서
 ALLOWED = {
+    "characters": {"category": CHARACTER_CATEGORIES},
     "relations": {"type": ("pair", "group")},
     "au-if": {"type": ("if", "au")},
     "secret/au-if": {"type": ("if", "au"), "category": ("au-if",)},
@@ -55,6 +58,7 @@ ALLOWED = {
 
 FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)(.*)\Z", re.S | re.M)
 HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
+SECRET_HREF = re.compile(r"""href\s*=\s*["']?[^"'\s>]*#/?secret\b""", re.I)
 WIKILINK = r"\[\[([^\[\]\n]+)\]\]"
 
 errors = []
@@ -69,6 +73,8 @@ def load_section(section):
         doc = load_doc(path, section)
         if doc:
             docs.append(doc)
+    if section == "characters":
+        docs.sort(key=lambda d: (CHARACTER_CATEGORIES.index(d["meta"]["category"]), d["id"]))
     if section == "timeline":
         docs.sort(key=lambda d: (d["meta"]["order"], d["id"]))
     return docs
@@ -125,6 +131,8 @@ def validate(meta, section):
         problems.append("'theme_color' 값은 \"#RRGGBB\" 형식이어야 합니다.")
     if section == "timeline" and meta.get("order") is not None and type(meta["order"]) is not int:
         problems.append("'order' 값은 정수여야 합니다.")
+    if section in PUBLIC_SECTIONS and "secret_exists" in meta:
+        problems.append("'secret_exists'는 더 이상 쓰지 않습니다. 공개 문서에는 비공개 문서가 있다는 표시를 남기지 않으니 줄을 지우세요.")
     if meta.get("type") == "if" and not meta.get("branch_from"):
         problems.append("type이 if이면 'branch_from'이 필요합니다.")
     return problems
@@ -249,6 +257,8 @@ def render(doc, index, secret_index=None):
         extension,
     ])
     doc["html"] = md.convert(doc["markdown"])
+    if secret_index is not None and SECRET_HREF.search(doc["html"]):
+        errors.append(f"{doc['file']}: 공개 문서에서 비공개 주소(#/secret)로 링크했습니다.")
     doc["toc"] = flatten_toc(md.toc_tokens)
     doc["links"] = extension.wikilinks.links
 

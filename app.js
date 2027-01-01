@@ -24,6 +24,11 @@ const BACKLINKS = [
   { key: "au-if", label: "관련 AU/IF", sub: "다른 세계의 책갈피" },
   { key: "mentions", label: "언급한 문서" },
 ];
+const CATEGORIES = [ // 인물 도감의 세부 분류 (표시 순서)
+  { key: "main", label: "주요 인물" },
+  { key: "sub", label: "주변 인물" },
+  { key: "external", label: "외부 인연" },
+];
 const STATUS = { active: "활동 중" };
 const NEUTRAL = "#000000"; // 테마색이 없는 문서의 바 색
 
@@ -174,6 +179,7 @@ function infoRows(doc) {
     swatch.style.backgroundColor = meta.theme_color;
     return [
       ["이름", meta.name],
+      ["분류", CATEGORIES.find((c) => c.key === meta.category).label],
       ["대표색", h("span", {}, swatch, meta.theme_color)],
       ["상태", STATUS[meta.status] || String(meta.status)],
     ];
@@ -289,15 +295,11 @@ function backlinks(doc) {
     ]));
 }
 
-function lockBadge() {
-  return h("a", { className: "lock", href: link("secret"), title: "비공개 문서 있음", "aria-label": "비공개 문서 있음" }, "🔒");
-}
-
 function renderDoc(doc) {
   const article = h("article", {},
     doc.section.startsWith("secret/") ? secretTabs(doc.section) : null,
     colorBar("bar-title", colorsOf(doc)),
-    h("h1", {}, doc.title, ...(doc.meta.secret_exists ? [" ", lockBadge()] : [])),
+    h("h1", {}, doc.title),
     infobox(doc), body(doc), backlinks(doc));
   if (doc.section === "characters") article.style.setProperty("--accent", doc.meta.theme_color);
   return article;
@@ -307,11 +309,20 @@ function renderSection(menu, sectionKey) {
   const heading = [h("h1", {}, menu.label, sub(menu.sub)), menu.key === "secret" ? secretTabs(sectionKey) : null];
   const list = sections[sectionKey];
   if (!list.length) return h("article", {}, heading, h("p", { className: "muted" }, "아직 문서가 없습니다."));
-  return h("article", {}, heading, h("ul", { className: "doc-list" }, list.map((doc) => {
+  if (sectionKey !== "characters") return h("article", {}, heading, docList(list));
+  // 인물은 분류별로 나누며, 문서가 없는 분류는 표시하지 않는다.
+  return h("article", {}, heading, CATEGORIES.map(({ key, label }) => {
+    const group = list.filter((doc) => doc.meta.category === key);
+    return group.length ? h("section", { className: "category" }, h("h2", {}, label), docList(group)) : null;
+  }));
+}
+
+function docList(list) {
+  return h("ul", { className: "doc-list" }, list.map((doc) => {
     const type = doc.meta.type?.toUpperCase();
     const note = { timeline: doc.meta.era, "au-if": type, "secret/au-if": type }[doc.section];
-    return h("li", {}, docLink(doc), note ? sub(String(note)) : null, doc.meta.secret_exists ? lockBadge() : null);
-  })));
+    return h("li", {}, docLink(doc), note ? sub(String(note)) : null);
+  }));
 }
 
 function renderToc(doc) {

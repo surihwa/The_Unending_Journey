@@ -1,6 +1,7 @@
 ---
 id: ystola
 name: 야슈톨라
+category: sub
 theme_color: "#6E5A7E"
 status: active
 ---

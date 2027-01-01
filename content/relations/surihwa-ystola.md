@@ -3,7 +3,6 @@ id: surihwa-ystola
 title: 서리화 & 야슈톨라
 members: [surihwa, ystola]
 type: pair
-secret_exists: true
 ---
 
 > 테스트용 샘플 문서입니다.
