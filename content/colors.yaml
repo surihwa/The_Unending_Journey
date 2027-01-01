@@ -1,0 +1,7 @@
+# 인물 테마색. 인물 문서의 id: "#RRGGBB 색상명" 형식으로 적는다.
+# 색상명은 생략할 수 있다. 코드와 색상명을 함께 따옴표로 감싼다. 고친 뒤에는 python scripts/build.py를 실행한다.
+
+surihwa:  "#342151 Midnight Iris 어두운 보라색"  # 서리화
+laurette: "#fae04f Limoncello Glow 샛노란색"  # 로레트 모린
+isnotti:  "#0f163a Midnight Herald 어두운 파란색"  # 이스노티 헤멜
+ystola:   "#6e14b8 Violet Obsidian 진한 보라색"  # 야슈톨라

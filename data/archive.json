@@ -13,82 +13,6 @@
   "sections": {
     "characters": [
       {
-        "id": "isnotti",
-        "section": "characters",
-        "file": "content/characters/isnotti.md",
-        "title": "이스노티 헤멜",
-        "meta": {
-          "id": "isnotti",
-          "name": "이스노티 헤멜",
-          "aliases": [
-            "이스노티"
-          ],
-          "category": "main",
-          "theme_color": "#0f163a",
-          "status": "active"
-        },
-        "markdown": "",
-        "html": "",
-        "toc": [],
-        "links": [],
-        "backlinks": {
-          "relations": [
-            {
-              "id": "laurentti",
-              "section": "relations",
-              "title": "로렌티"
-            }
-          ],
-          "timeline": [],
-          "au-if": [
-            {
-              "id": "mermaid-au",
-              "section": "au-if",
-              "title": "인어공주AU"
-            }
-          ],
-          "mentions": []
-        }
-      },
-      {
-        "id": "laurette",
-        "section": "characters",
-        "file": "content/characters/laurette.md",
-        "title": "로레트 모린",
-        "meta": {
-          "id": "laurette",
-          "name": "로레트 모린",
-          "aliases": [
-            "로레트"
-          ],
-          "category": "main",
-          "theme_color": "#fae04f",
-          "status": "active"
-        },
-        "markdown": "",
-        "html": "",
-        "toc": [],
-        "links": [],
-        "backlinks": {
-          "relations": [
-            {
-              "id": "laurentti",
-              "section": "relations",
-              "title": "로렌티"
-            }
-          ],
-          "timeline": [],
-          "au-if": [
-            {
-              "id": "mermaid-au",
-              "section": "au-if",
-              "title": "인어공주AU"
-            }
-          ],
-          "mentions": []
-        }
-      },
-      {
         "id": "surihwa",
         "section": "characters",
         "file": "content/characters/surihwa.md",
@@ -97,8 +21,10 @@
           "id": "surihwa",
           "name": "서리화",
           "category": "main",
+          "order": 1,
+          "status": "active",
           "theme_color": "#342151",
-          "status": "active"
+          "theme_color_name": "Midnight Iris 어두운 보라색"
         },
         "markdown": "## 기본 프로필\n\n프로필 내용이 들어갈 자리입니다.\n\n## 개인 연대기\n\n- [[상서고 첫 만남]]: 이 사건이 서리화에게 남긴 변화 한 줄.\n- [[야슈톨라]]와 관련된 개인 에피소드 한 줄.",
         "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>프로필 내용이 들어갈 자리입니다.</p>\n<h2 id=\"개인-연대기\">개인 연대기</h2>\n<ul>\n<li><a class=\"wikilink\" data-id=\"01-white_archive1\" data-section=\"timeline\" href=\"#/timeline/01-white_archive1\">상서고 첫 만남</a>: 이 사건이 서리화에게 남긴 변화 한 줄.</li>\n<li><a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a>와 관련된 개인 에피소드 한 줄.</li>\n</ul>",
@@ -149,6 +75,86 @@
         }
       },
       {
+        "id": "laurette",
+        "section": "characters",
+        "file": "content/characters/laurette.md",
+        "title": "로레트 모린",
+        "meta": {
+          "id": "laurette",
+          "name": "로레트 모린",
+          "aliases": [
+            "로레트"
+          ],
+          "category": "main",
+          "order": 2,
+          "status": "active",
+          "theme_color": "#fae04f",
+          "theme_color_name": "Limoncello Glow 샛노란색"
+        },
+        "markdown": "",
+        "html": "",
+        "toc": [],
+        "links": [],
+        "backlinks": {
+          "relations": [
+            {
+              "id": "laurentti",
+              "section": "relations",
+              "title": "로렌티"
+            }
+          ],
+          "timeline": [],
+          "au-if": [
+            {
+              "id": "mermaid-au",
+              "section": "au-if",
+              "title": "인어공주AU"
+            }
+          ],
+          "mentions": []
+        }
+      },
+      {
+        "id": "isnotti",
+        "section": "characters",
+        "file": "content/characters/isnotti.md",
+        "title": "이스노티 헤멜",
+        "meta": {
+          "id": "isnotti",
+          "name": "이스노티 헤멜",
+          "aliases": [
+            "이스노티"
+          ],
+          "category": "main",
+          "order": 3,
+          "status": "active",
+          "theme_color": "#0f163a",
+          "theme_color_name": "Midnight Herald 어두운 파란색"
+        },
+        "markdown": "",
+        "html": "",
+        "toc": [],
+        "links": [],
+        "backlinks": {
+          "relations": [
+            {
+              "id": "laurentti",
+              "section": "relations",
+              "title": "로렌티"
+            }
+          ],
+          "timeline": [],
+          "au-if": [
+            {
+              "id": "mermaid-au",
+              "section": "au-if",
+              "title": "인어공주AU"
+            }
+          ],
+          "mentions": []
+        }
+      },
+      {
         "id": "ystola",
         "section": "characters",
         "file": "content/characters/ystola.md",
@@ -157,8 +163,9 @@
           "id": "ystola",
           "name": "야슈톨라",
           "category": "external",
+          "status": "active",
           "theme_color": "#6e14b8",
-          "status": "active"
+          "theme_color_name": "Violet Obsidian 진한 보라색"
         },
         "markdown": "## 기본 프로필\n\n프로필 내용이 들어갈 자리입니다.\n\n## 개인 연대기\n\n- [[상서고 첫 만남]]: 이 사건이 야슈톨라에게 남긴 변화 한 줄.",
         "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>프로필 내용이 들어갈 자리입니다.</p>\n<h2 id=\"개인-연대기\">개인 연대기</h2>\n<ul>\n<li><a class=\"wikilink\" data-id=\"01-white_archive1\" data-section=\"timeline\" href=\"#/timeline/01-white_archive1\">상서고 첫 만남</a>: 이 사건이 야슈톨라에게 남긴 변화 한 줄.</li>\n</ul>",

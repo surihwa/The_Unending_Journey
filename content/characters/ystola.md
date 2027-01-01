@@ -2,7 +2,6 @@
 id: ystola
 name: 야슈톨라
 category: external
-theme_color: "#6e14b8"
 status: active
 ---
 

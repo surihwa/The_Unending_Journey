@@ -181,7 +181,8 @@ function infoRows(doc) {
     return [
       ["이름", meta.name],
       ["분류", CATEGORIES.find((c) => c.key === meta.category).label],
-      ["대표색", h("span", {}, swatch, meta.theme_color)],
+      ["대표색", h("span", {}, swatch, ...(meta.theme_color_name
+        ? [meta.theme_color_name, " ", sub(meta.theme_color)] : [meta.theme_color]))],
     ];
   }
   if (doc.section === "relations") {

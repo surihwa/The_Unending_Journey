@@ -34,6 +34,7 @@ except ModuleNotFoundError as exc:
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
+COLORS_PATH = CONTENT / "colors.yaml"  # 인물 id → 테마색 코드와 색상명
 ARCHIVE_PATH = ROOT / "data" / "archive.json"
 SECRET_PATH = ROOT / "data" / "secret_raw.json"
 
@@ -41,7 +42,7 @@ PUBLIC_SECTIONS = ("characters", "relations", "timeline", "au-if")
 SECRET_SECTIONS = ("secret/au-if", "secret/r19")
 
 REQUIRED = {
-    "characters": ("id", "name", "category", "theme_color"),
+    "characters": ("id", "name", "category"),
     "relations": ("id", "title", "members", "type"),
     "timeline": ("era", "title", "members"),
     "au-if": ("type", "title", "members"),
@@ -71,15 +72,42 @@ ALLOWED = {
 }
 
 FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)(.*)\Z", re.S | re.M)
-HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
+THEME_COLOR = re.compile(r"(#[0-9A-Fa-f]{6})(?:\s+(\S.*?))?\s*")  # 코드와 색상명
 SECRET_HREF = re.compile(r"""href\s*=\s*["']?[^"'\s>]*#/?secret\b""", re.I)
 WIKILINK = r"\[\[([^\[\]\n]+)\]\]"
 
 errors = []
 warnings = []
+colors = {}  # 인물 id → (코드, 색상명). load_colors()가 채운다.
 
 
 # --- 읽기와 검증 ---------------------------------------------------------
+
+def load_colors():
+    """인물 테마색을 한 파일에서 읽는다. 인물 문서에는 색을 적지 않는다."""
+    file = COLORS_PATH.relative_to(ROOT).as_posix()
+    try:
+        data = yaml.safe_load(COLORS_PATH.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        errors.append(f"{file}: 테마색 파일이 없습니다.")
+        return
+    except yaml.YAMLError as exc:
+        errors.append(f"{file}: 문법 오류: {exc}")
+        return
+    if not isinstance(data, dict):
+        errors.append(f"{file}: 'id: \"#RRGGBB 색상명\"' 형식이어야 합니다.")
+        return
+    for cid, color in data.items():
+        match = THEME_COLOR.fullmatch(color) if isinstance(color, str) else None
+        colors[cid] = match.groups() if match else (None, None)
+        if not match:
+            errors.append(f"{file}: '{cid}' 값은 \"#RRGGBB 색상명\" 형식이어야 합니다. 따옴표로 감쌌는지 확인하세요.")
+
+
+def check_unused_colors(characters):
+    for cid in colors.keys() - {d["id"] for d in characters}:
+        warnings.append(f"{COLORS_PATH.relative_to(ROOT).as_posix()}: '{cid}'에 해당하는 인물 문서가 없습니다.")
+
 
 def load_section(section, drafts):
     """공개할 문서를 돌려주고, 작성 중인 문서는 drafts에 모은다."""
@@ -89,16 +117,16 @@ def load_section(section, drafts):
         if doc:
             (drafts if doc["meta"]["status"] == "draft" else docs).append(doc)
     if section == "characters":
-        docs.sort(key=lambda d: (CHARACTER_CATEGORIES.index(d["meta"]["category"]), d["id"]))
+        docs.sort(key=lambda d: group_key(d, CHARACTER_CATEGORIES, "category"))
     if section == "timeline":
-        docs.sort(key=timeline_key)
+        docs.sort(key=lambda d: group_key(d, ERAS, "era"))
     return docs
 
 
-def timeline_key(doc):
-    """시간대 순서대로, 그 안에서는 order 순서대로 둔다. order가 없는 사건은 뒤에 온다."""
+def group_key(doc, groups, field):
+    """분류·시간대 순서대로, 그 안에서는 order 순서대로 둔다. order가 없으면 뒤에 온다."""
     order = doc["meta"].get("order")
-    return ERAS.index(doc["meta"]["era"]), order is None, order or 0, doc["id"]
+    return groups.index(doc["meta"][field]), order is None, order or 0, doc["id"]
 
 
 def load_doc(path, section):
@@ -118,6 +146,15 @@ def load_doc(path, section):
         return None
 
     problems = validate(meta, section)
+    if section == "characters":
+        if "theme_color" in meta:
+            problems.append("'theme_color'는 인물 문서에 쓰지 않습니다. 줄을 지우고 content/colors.yaml에 적으세요.")
+        elif meta.get("id") and meta["id"] not in colors:
+            problems.append(f"content/colors.yaml에 '{meta['id']}'의 테마색이 없습니다.")
+        else:
+            meta["theme_color"], name = colors.get(meta.get("id"), (None, None))
+            if name:
+                meta["theme_color_name"] = name
     if meta.get("status") == "draft":
         # 아직 덜 쓴 문서가 빌드를 막지 않도록, 빠진 값이 있어도 알려 주기만 한다.
         warnings.extend(f"{file} (작성 중): {p}" for p in problems)
@@ -151,9 +188,8 @@ def validate(meta, section):
     problems = []
     for field in (*REQUIRED[section], "status"):
         if meta.get(field) in (None, "", []):
-            hint = " (#으로 시작하는 값은 따옴표로 감싸야 합니다)" if field == "theme_color" else ""
-            problems.append(f"'{field}' 값이 없습니다.{hint}")
-    for field in ("id", "name", "title", "branch_from", "linked_public", "theme_color", "when", "summary"):
+            problems.append(f"'{field}' 값이 없습니다.")
+    for field in ("id", "name", "title", "branch_from", "linked_public", "when", "summary"):
         if meta.get(field) is not None and not isinstance(meta[field], str):
             problems.append(f"'{field}' 값은 문자열이어야 합니다. 따옴표로 감싸세요.")
     for field, allowed in {**ALLOWED.get(section, {}), "status": STATUSES}.items():
@@ -162,10 +198,7 @@ def validate(meta, section):
     members = meta.get("members")
     if members and not (isinstance(members, list) and all(isinstance(m, str) for m in members)):
         problems.append("'members'는 [id, id] 형식의 목록이어야 합니다.")
-    color = meta.get("theme_color")
-    if isinstance(color, str) and color and not HEX_COLOR.fullmatch(color):
-        problems.append("'theme_color' 값은 \"#RRGGBB\" 형식이어야 합니다.")
-    if section == "timeline" and meta.get("order") is not None and type(meta["order"]) is not int:
+    if section in ("characters", "timeline") and meta.get("order") is not None and type(meta["order"]) is not int:
         problems.append("'order' 값은 정수여야 합니다.")
     if section == "timeline" and not isinstance(meta.get("major"), (bool, type(None))):
         problems.append("'major' 값은 true 또는 false여야 합니다.")
@@ -378,10 +411,13 @@ def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
+    load_colors()
     public_drafts, secret_drafts = [], []
     public = [d for s in PUBLIC_SECTIONS for d in load_section(s, public_drafts)]
     secret = [d for s in SECRET_SECTIONS for d in load_section(s, secret_drafts)]
-    check_references(public, secret, public_drafts)
+    if not errors:  # 읽지 못한 문서가 있으면 그 문서를 가리키는 곳마다 오류가 나므로 건너뛴다.
+        check_references(public, secret, public_drafts)
+        check_unused_colors([d for d in public + public_drafts if d["section"] == "characters"])
     check_unread_files(PUBLIC_SECTIONS + SECRET_SECTIONS)
 
     if not errors:

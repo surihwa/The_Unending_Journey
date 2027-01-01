@@ -2,7 +2,7 @@
 id: surihwa
 name: 서리화
 category: main
-theme_color: "#342151"
+order: 1
 status: active
 ---
 
