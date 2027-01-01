@@ -3,6 +3,7 @@ order: 1
 era: 신생
 title: 첫 만남
 members: [surihwa, ystola]
+status: active
 ---
 
 > 테스트용 샘플 문서입니다.

@@ -29,7 +29,6 @@ const CATEGORIES = [ // 인물 도감의 세부 분류 (표시 순서)
   { key: "sub", label: "주변 인물" },
   { key: "external", label: "외부 인연" },
 ];
-const STATUS = { active: "활동 중" };
 const NEUTRAL = "#000000"; // 테마색이 없는 문서의 바 색
 
 const $ = (id) => document.getElementById(id);
@@ -81,7 +80,7 @@ function addDocs(newSections) {
 
 function colorsOf(doc) {
   if (doc.section === "characters") return [doc.meta.theme_color];
-  if (doc.section === "relations") return doc.meta.members.map((id) => docs.get(id).meta.theme_color);
+  if (doc.section === "relations" && doc.meta.members.length) return doc.meta.members.map((id) => docs.get(id).meta.theme_color);
   return [NEUTRAL];
 }
 
@@ -181,7 +180,6 @@ function infoRows(doc) {
       ["이름", meta.name],
       ["분류", CATEGORIES.find((c) => c.key === meta.category).label],
       ["대표색", h("span", {}, swatch, meta.theme_color)],
-      ["상태", STATUS[meta.status] || String(meta.status)],
     ];
   }
   if (doc.section === "relations") {

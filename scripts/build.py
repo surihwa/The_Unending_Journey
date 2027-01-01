@@ -10,6 +10,7 @@
 공개 데이터는 공개 문서만으로 만든다. 비공개 문서는 공개 문서의 역참조에도
 나타나지 않으며, 공개 문서에서 비공개 문서로 이어지는 링크나 표시가 있으면
 빌드를 중단한다. 비공개 문서는 공개 문서를 링크할 수 있다.
+status가 draft인 문서는 어느 쪽 데이터에도 넣지 않는다.
 오류가 하나라도 있으면 어떤 파일도 쓰지 않는다.
 """
 
@@ -40,13 +41,14 @@ PUBLIC_SECTIONS = ("characters", "relations", "timeline", "au-if")
 SECRET_SECTIONS = ("secret/au-if", "secret/r19")
 
 REQUIRED = {
-    "characters": ("id", "name", "category", "theme_color", "status"),
+    "characters": ("id", "name", "category", "theme_color"),
     "relations": ("id", "title", "members", "type"),
     "timeline": ("order", "era", "title", "members"),
     "au-if": ("type", "title", "members"),
     "secret/au-if": ("id", "category", "type", "title", "members"),
     "secret/r19": ("id", "category", "title", "members"),
 }
+STATUSES = ("active", "draft")  # active만 사이트에 나온다. 모든 문서의 필수 필드다.
 CHARACTER_CATEGORIES = ("main", "sub", "external")  # 인물 도감의 표시 순서
 ALLOWED = {
     "characters": {"category": CHARACTER_CATEGORIES},
@@ -67,12 +69,13 @@ warnings = []
 
 # --- 읽기와 검증 ---------------------------------------------------------
 
-def load_section(section):
+def load_section(section, drafts):
+    """공개할 문서를 돌려주고, 작성 중인 문서는 drafts에 모은다."""
     docs = []
     for path in sorted((CONTENT / section).glob("*.md")):
         doc = load_doc(path, section)
         if doc:
-            docs.append(doc)
+            (drafts if doc["meta"]["status"] == "draft" else docs).append(doc)
     if section == "characters":
         docs.sort(key=lambda d: (CHARACTER_CATEGORIES.index(d["meta"]["category"]), d["id"]))
     if section == "timeline":
@@ -97,6 +100,16 @@ def load_doc(path, section):
         return None
 
     problems = validate(meta, section)
+    if meta.get("status") == "draft":
+        # 아직 덜 쓴 문서가 빌드를 막지 않도록, 빠진 값이 있어도 알려 주기만 한다.
+        warnings.extend(f"{file} (작성 중): {p}" for p in problems)
+        return {
+            "id": str(meta.get("id") or path.stem),
+            "section": section,
+            "file": file,
+            "title": str(meta.get("name") or meta.get("title") or path.stem),
+            "meta": meta,
+        }
     if problems:
         errors.extend(f"{file}: {p}" for p in problems)
         return None
@@ -113,14 +126,14 @@ def load_doc(path, section):
 
 def validate(meta, section):
     problems = []
-    for field in REQUIRED[section]:
+    for field in (*REQUIRED[section], "status"):
         if meta.get(field) in (None, "", []):
             hint = " (#으로 시작하는 값은 따옴표로 감싸야 합니다)" if field == "theme_color" else ""
             problems.append(f"'{field}' 값이 없습니다.{hint}")
     for field in ("id", "name", "title", "branch_from", "linked_public", "theme_color"):
         if meta.get(field) is not None and not isinstance(meta[field], str):
             problems.append(f"'{field}' 값은 문자열이어야 합니다. 따옴표로 감싸세요.")
-    for field, allowed in ALLOWED.get(section, {}).items():
+    for field, allowed in {**ALLOWED.get(section, {}), "status": STATUSES}.items():
         if meta.get(field) is not None and meta[field] not in allowed:
             problems.append(f"'{field}' 값은 {' 또는 '.join(allowed)}여야 합니다.")
     members = meta.get("members")
@@ -138,8 +151,11 @@ def validate(meta, section):
     return problems
 
 
-def check_references(public, secret):
-    """id 중복과 다른 문서를 가리키는 Frontmatter 필드를 검사한다."""
+def check_references(public, secret, drafts):
+    """id 중복과 다른 문서를 가리키는 Frontmatter 필드를 검사한다.
+
+    작성 중인 문서를 가리키는 값은 경고하고 출력에서 뺀다.
+    """
     seen = {}
     for doc in public + secret:
         if doc["id"] in seen:
@@ -148,8 +164,24 @@ def check_references(public, secret):
 
     ids = {s: {d["id"] for d in public if d["section"] == s} for s in PUBLIC_SECTIONS}
     public_ids = set().union(*ids.values())
+    draft_ids = {s: {d["id"] for d in drafts if d["section"] == s} for s in PUBLIC_SECTIONS}
+    all_draft_ids = set().union(*draft_ids.values())
+
+    def is_draft(doc, field, target, known, known_drafts):
+        if target in known or target not in known_drafts:
+            return False
+        warnings.append(f"{doc['file']}: {field}의 '{target}'는 작성 중인 문서라서 표시하지 않습니다.")
+        return True
+
     for doc in public + secret:
         meta = doc["meta"]
+        if "members" in meta:
+            meta["members"] = [m for m in meta["members"] or []
+                               if not is_draft(doc, "members", m, ids["characters"], draft_ids["characters"])]
+        if is_draft(doc, "branch_from", meta.get("branch_from"), ids["timeline"], draft_ids["timeline"]):
+            del meta["branch_from"]
+        if is_draft(doc, "linked_public", meta.get("linked_public"), public_ids, all_draft_ids):
+            del meta["linked_public"]
         for member in meta.get("members") or []:
             if member not in ids["characters"]:
                 errors.append(f"{doc['file']}: members의 '{member}'에 해당하는 인물 문서가 없습니다.")
@@ -190,10 +222,11 @@ class LinkIndex:
 
 
 class WikiLinkProcessor(InlineProcessor):
-    def __init__(self, md, doc, index, secret_index):
+    def __init__(self, md, doc, index, draft_index, secret_index):
         super().__init__(WIKILINK, md)
         self.doc = doc
         self.index = index
+        self.draft_index = draft_index
         self.secret_index = secret_index
         self.links = []
 
@@ -219,6 +252,8 @@ class WikiLinkProcessor(InlineProcessor):
                           + ", ".join(d["id"] for d in found))
         elif self.secret_index and self.secret_index.find(target):
             errors.append(f"{file}: 공개 문서에서 비공개 문서 [[{target}]]를 링크했습니다.")
+        elif self.draft_index.find(target):
+            warnings.append(f"{file}: [[{target}]]는 작성 중인 문서라서 링크하지 않습니다.")
         else:
             warnings.append(f"{file}: [[{target}]]에 해당하는 문서가 없습니다.")
         el = etree.Element("span", {"class": "wikilink-missing"})
@@ -237,9 +272,9 @@ class DetailsPreprocessor(Preprocessor):
 
 
 class ArchiveExtension(Extension):
-    def __init__(self, doc, index, secret_index):
+    def __init__(self, doc, index, draft_index, secret_index):
         super().__init__()
-        self.args = (doc, index, secret_index)
+        self.args = (doc, index, draft_index, secret_index)
 
     def extendMarkdown(self, md):
         self.wikilinks = WikiLinkProcessor(md, *self.args)
@@ -249,8 +284,8 @@ class ArchiveExtension(Extension):
         md.preprocessors.register(DetailsPreprocessor(md), "details", 22)
 
 
-def render(doc, index, secret_index=None):
-    extension = ArchiveExtension(doc, index, secret_index)
+def render(doc, index, draft_index, secret_index=None):
+    extension = ArchiveExtension(doc, index, draft_index, secret_index)
     md = markdown.Markdown(extensions=[
         "tables", "fenced_code", "md_in_html",
         TocExtension(slugify=slugify_unicode, toc_depth="2-3"),
@@ -308,18 +343,22 @@ def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
-    public = [d for s in PUBLIC_SECTIONS for d in load_section(s)]
-    secret = [d for s in SECRET_SECTIONS for d in load_section(s)]
-    check_references(public, secret)
+    public_drafts, secret_drafts = [], []
+    public = [d for s in PUBLIC_SECTIONS for d in load_section(s, public_drafts)]
+    secret = [d for s in SECRET_SECTIONS for d in load_section(s, secret_drafts)]
+    check_references(public, secret, public_drafts)
     check_unread_files(PUBLIC_SECTIONS + SECRET_SECTIONS)
 
     if not errors:
-        public_index, secret_index = LinkIndex(public), LinkIndex(secret)
+        # 작성 중이더라도 비공개 문서는 공개 문서에서 링크할 수 없다.
+        public_index, secret_index = LinkIndex(public), LinkIndex(secret + secret_drafts)
+        draft_index = LinkIndex(public_drafts)
         for doc in public:
-            render(doc, public_index, secret_index)
+            render(doc, public_index, draft_index, secret_index)
         all_index = LinkIndex(public + secret)
+        all_draft_index = LinkIndex(public_drafts + secret_drafts)
         for doc in secret:
-            render(doc, all_index)
+            render(doc, all_index, all_draft_index)
         add_backlinks(public)
 
     for message in dict.fromkeys(warnings):
@@ -331,6 +370,8 @@ def main():
 
     write_json(ARCHIVE_PATH, public, PUBLIC_SECTIONS)
     write_json(SECRET_PATH, secret, SECRET_SECTIONS)
+    for doc in public_drafts + secret_drafts:
+        print(f"작성 중이라 제외: {doc['file']}")
 
 
 if __name__ == "__main__":

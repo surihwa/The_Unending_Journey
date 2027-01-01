@@ -42,6 +42,19 @@ git push                                      # 5. 배포
 
 `members`에는 이름이 아니라 인물 문서의 `id`를 적습니다. 예를 들어 서리화는 `surihwa`입니다.
 
+### 작성 중인 문서 숨기기
+
+모든 문서에 `status`를 적습니다. 이 값은 사이트 화면에 표시되지 않습니다.
+
+| 값 | 뜻 |
+| :--- | :--- |
+| `active` | 사이트에 나옵니다. |
+| `draft` | 작성 중입니다. 목록, 검색, 연결된 문서 어디에도 나오지 않습니다. |
+
+- 값을 바꾼 뒤에는 다시 빌드해야 적용됩니다. 비공개 문서라면 암호화도 다시 합니다.
+- 다른 문서에서 `draft` 문서를 연결하면 경고가 나오고, 사이트에는 링크 없이 글자만 보입니다. `members` 등에 적은 `draft` 문서는 표시되지 않습니다.
+- **`draft`는 사이트에서만 숨깁니다.** 공개 폴더의 `.md` 파일을 커밋하면 GitHub 저장소에서는 누구나 원본을 볼 수 있습니다. 보이면 안 되는 내용은 완성할 때까지 커밋하지 마세요.
+
 ### 인물
 
 파일명 예: `surihwa.md` (`id`와 같게)
@@ -76,6 +89,7 @@ id: surihwa-ystola
 title: 서리화 & 야슈톨라
 members: [surihwa, ystola]
 type: pair
+status: active
 ---
 ```
 
@@ -91,6 +105,7 @@ order: 1
 era: 신생
 title: 첫 만남
 members: [surihwa, ystola]
+status: active
 ---
 ```
 
@@ -104,6 +119,7 @@ type: if
 title: 만나지 않았다면
 branch_from: 01-first-meeting
 members: [surihwa, ystola]
+status: active
 ---
 ```
 
@@ -121,6 +137,7 @@ category: au-if
 type: au
 title: 문서 제목
 members: [surihwa, ystola]
+status: active
 ---
 ```
 
@@ -137,6 +154,7 @@ category: r19
 title: 문서 제목
 members: [surihwa, ystola]
 linked_public: surihwa-ystola
+status: active
 ---
 ```
 

@@ -3,6 +3,7 @@ type: if
 title: 만나지 않았다면
 branch_from: 01-first-meeting
 members: [surihwa, ystola]
+status: active
 ---
 
 > 테스트용 샘플 문서입니다.
