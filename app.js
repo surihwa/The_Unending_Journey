@@ -205,10 +205,55 @@ function infobox(doc) {
   if (doc.section === "characters") {
     // 대표 이미지는 assets/images/문서id.webp가 있을 때만 보인다.
     const image = h("img", { className: "infobox-image", alt: `${doc.title} 대표 이미지` });
-    image.onload = () => box.firstChild.after(image);
-    image.src = `assets/images/${encodeURIComponent(doc.id)}.webp`;
+    const src = `assets/images/${encodeURIComponent(doc.id)}.webp`;
+    image.onload = () => { if (!image.isConnected) box.firstChild.after(image); };
+    if (reserveSize(image, src)) box.firstChild.after(image);
+    image.src = src;
   }
   return box;
+}
+
+// 한 번 불러온 이미지의 크기를 기억해, 다시 그릴 때 자리를 미리 잡는다.
+// 이미지가 늦게 떠도 뒤로 가기의 스크롤 위치가 어긋나지 않는다.
+const imageSizes = new Map(); // 주소 → [너비, 높이]
+
+function reserveSize(image, src) {
+  const size = imageSizes.get(src);
+  if (size) [image.width, image.height] = size;
+  image.addEventListener("load", () => {
+    imageSizes.set(src, [image.naturalWidth, image.naturalHeight]);
+    image.removeAttribute("width");
+    image.removeAttribute("height");
+  }, { once: true });
+  return Boolean(size);
+}
+
+// 이미지만 있는 문단을 배치한다. 1장은 본문 폭의 일부, 2장은 2열, 3장 이상은 3열이다.
+function layoutImages(el) {
+  for (const p of el.querySelectorAll("p")) {
+    const images = [...p.children].filter((child) => child.tagName === "IMG");
+    const others = [...p.children].some((child) => !["IMG", "BR"].includes(child.tagName));
+    if (!images.length || others || p.textContent.trim()) continue;
+    const figures = images.map((image) => {
+      const caption = image.title; // ![설명](주소 "캡션")
+      image.removeAttribute("title");
+      reserveSize(image, image.getAttribute("src"));
+      const button = h("button", { type: "button", className: "zoom", "aria-label": `${image.alt || caption || "이미지"} 크게 보기` }, image);
+      button.addEventListener("click", () => openLightbox(image, caption));
+      return h("figure", {}, button, caption ? h("figcaption", {}, caption) : null);
+    });
+    p.replaceWith(h("div", { className: `images images-${Math.min(images.length, 3)}` }, figures));
+  }
+}
+
+function openLightbox(image, caption) {
+  const dialog = h("dialog", { className: "lightbox", "aria-label": image.alt || caption || "이미지" },
+    h("button", { type: "button" }, "닫기"),
+    h("img", { src: image.src, alt: image.alt }));
+  dialog.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 function body(doc) {
@@ -230,6 +275,7 @@ function body(doc) {
     table.replaceWith(wrap);
     wrap.append(table);
   }
+  layoutImages(el);
   return el;
 }
 
@@ -386,6 +432,7 @@ function renderLocked(menu) {
 // --- 이동 ------------------------------------------------------------------
 
 const positions = new Map(); // 주소 → 스크롤 위치 (뒤로 가기용)
+const openDetails = new Map(); // 주소 → 접이식 토글마다 펼쳤는지 여부 (뒤로 가기용)
 let followedLink = false;
 
 function render(force = false) {
@@ -395,6 +442,8 @@ function render(force = false) {
   const doc = route.id ? (sections[route.section] || []).find((d) => d.id === route.id) : null;
   const samePage = !force && current && current.section === route.section && current.id === route.id;
   const isFirst = !current;
+  if (current) openDetails.set(current.hash, [...$("main").querySelectorAll("details")].map((el) => el.open));
+  document.querySelector(".lightbox")?.close();
   current = { ...route, hash: location.hash };
 
   if (!samePage) {
@@ -416,6 +465,11 @@ function render(force = false) {
   closeSidebar();
 
   const saved = positions.get(location.hash);
+  if (!followedLink && !samePage) {
+    // 토글을 먼저 펼쳐야 문서 길이가 같아져 스크롤 위치가 맞는다.
+    const opened = openDetails.get(location.hash) || [];
+    $("main").querySelectorAll("details").forEach((el, i) => { if (i in opened) el.open = opened[i]; });
+  }
   if (!followedLink && saved !== undefined) scrollTo(0, saved);
   else scrollToRoute(route);
   followedLink = false;

@@ -194,6 +194,60 @@ details {
 }
 summary { font-weight: 600; cursor: pointer; }
 
+/* --- 본문 이미지 --- */
+
+.images { margin: 24px 0; }
+.images figure { margin: 0; }
+.images-1 figure { width: 70%; margin: 0 auto; }
+.images-2, .images-3 { display: grid; gap: 12px; }
+.images-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.images-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.images img { display: block; width: 100%; }
+.images-2 img, .images-3 img { aspect-ratio: 4 / 3; object-fit: cover; }
+.images figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+.zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* 원본 크기로 보여 주고, 화면보다 크면 스크롤한다. */
+.lightbox {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: #FFFFFF;
+  overflow: auto;
+  overscroll-behavior: contain;
+  cursor: zoom-out;
+}
+.lightbox[open] { display: flex; }
+.lightbox img { flex: none; margin: auto; }
+.lightbox button {
+  position: fixed;
+  top: 12px;
+  right: 24px;
+  padding: 4px 12px;
+  border: 1px solid #767676;
+  background: #FFFFFF;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 /* --- 인포박스 --- */
 
 .infobox { margin-bottom: 40px; font-size: 15px; }
@@ -332,4 +386,5 @@ summary { font-weight: 600; cursor: pointer; }
   h1 { font-size: 26px; }
   h2, h3 { scroll-margin-top: 72px; }
   .infobox th { width: 96px; }
+  .images-1 figure { width: 80%; }
 }
