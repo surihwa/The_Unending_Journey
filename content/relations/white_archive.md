@@ -1,12 +1,10 @@
 ---
-id: surihwa-ystola
-title: 서리화 & 야슈톨라
+id: white_archive
+title: 상서고
 members: [surihwa, ystola]
 type: pair
 status: active
 ---
-
-> 테스트용 샘플 문서입니다.
 
 ## 호칭·말투
 
@@ -17,7 +15,7 @@ status: active
 
 ## 관계성 변화
 
-[[첫 만남]] 이후의 관계 변화가 들어갈 자리입니다.
+[[상서고 첫 만남]] 이후의 관계 변화가 들어갈 자리입니다.
 
 ## 핵심 에피소드
 

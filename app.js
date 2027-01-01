@@ -72,7 +72,7 @@ const menuOf = (doc) => SECTIONS.find((s) => s.key === doc.section.split("/")[0]
 function addDocs(newSections) {
   Object.assign(sections, newSections);
   for (const doc of Object.values(newSections).flat()) {
-    doc.searchTitle = normalize(`${doc.title} ${doc.id}`);
+    doc.searchTitle = normalize([doc.title, doc.id, ...(doc.meta.aliases || [])].join(" "));
     doc.searchText = normalize(`${doc.searchTitle} ${doc.meta.summary || ""} ${decodeEntities(doc.html)}`);
     if (!docs.has(doc.id)) docs.set(doc.id, doc);
   }

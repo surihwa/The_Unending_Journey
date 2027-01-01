@@ -142,6 +142,11 @@ def load_doc(path, section):
     }
 
 
+def valid_aliases(meta):
+    aliases = meta.get("aliases")
+    return isinstance(aliases, list) and all(isinstance(a, str) and a.strip() for a in aliases)
+
+
 def validate(meta, section):
     problems = []
     for field in (*REQUIRED[section], "status"):
@@ -166,8 +171,11 @@ def validate(meta, section):
         problems.append("'major' 값은 true 또는 false여야 합니다.")
     if section in PUBLIC_SECTIONS and "secret_exists" in meta:
         problems.append("'secret_exists'는 더 이상 쓰지 않습니다. 공개 문서에는 비공개 문서가 있다는 표시를 남기지 않으니 줄을 지우세요.")
-    if meta.get("type") == "if" and not meta.get("branch_from"):
-        problems.append("type이 if이면 'branch_from'이 필요합니다.")
+    if "aliases" in meta:
+        if section != "characters":
+            problems.append("'aliases'는 인물 문서에만 쓸 수 있습니다.")
+        elif not valid_aliases(meta):
+            problems.append("'aliases'는 [별칭, 별칭] 형식의 목록이어야 합니다.")
     return problems
 
 
@@ -225,14 +233,20 @@ def normalize(text):
     return unicodedata.normalize("NFC", text).strip()
 
 
+def alias_keys(doc):
+    # 작성 중인 문서는 형식이 틀린 채로 들어올 수 있다.
+    return {normalize(a) for a in doc["meta"]["aliases"]} if valid_aliases(doc["meta"]) else set()
+
+
 class LinkIndex:
-    """위키링크 대상을 id 또는 이름·제목으로 찾는다. id가 우선한다."""
+    """위키링크 대상을 id 또는 이름·제목·별칭으로 찾는다. id가 우선한다."""
 
     def __init__(self, docs):
         self.by_id = {normalize(d["id"]): d for d in docs}
         self.by_title = {}
         for doc in docs:
-            self.by_title.setdefault(normalize(doc["title"]), []).append(doc)
+            for name in {normalize(doc["title"]), *alias_keys(doc)}:
+                self.by_title.setdefault(name, []).append(doc)
 
     def find(self, target):
         key = normalize(target)
@@ -264,7 +278,8 @@ class WikiLinkProcessor(InlineProcessor):
                 "data-id": dest["id"],
                 "data-section": dest["section"],
             })
-            el.text = dest["title"]
+            # 별칭으로 적은 링크는 적은 그대로 보여 준다.
+            el.text = target if normalize(target) in alias_keys(dest) else dest["title"]
             return el, m.start(0), m.end(0)
 
         if found:

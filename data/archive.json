@@ -13,6 +13,82 @@
   "sections": {
     "characters": [
       {
+        "id": "isnotti",
+        "section": "characters",
+        "file": "content/characters/isnotti.md",
+        "title": "이스노티 헤멜",
+        "meta": {
+          "id": "isnotti",
+          "name": "이스노티 헤멜",
+          "aliases": [
+            "이스노티"
+          ],
+          "category": "main",
+          "theme_color": "#0f163a",
+          "status": "active"
+        },
+        "markdown": "",
+        "html": "",
+        "toc": [],
+        "links": [],
+        "backlinks": {
+          "relations": [
+            {
+              "id": "laurentti",
+              "section": "relations",
+              "title": "로렌티"
+            }
+          ],
+          "timeline": [],
+          "au-if": [
+            {
+              "id": "mermaid-au",
+              "section": "au-if",
+              "title": "인어공주AU"
+            }
+          ],
+          "mentions": []
+        }
+      },
+      {
+        "id": "laurette",
+        "section": "characters",
+        "file": "content/characters/laurette.md",
+        "title": "로레트 모린",
+        "meta": {
+          "id": "laurette",
+          "name": "로레트 모린",
+          "aliases": [
+            "로레트"
+          ],
+          "category": "main",
+          "theme_color": "#fae04f",
+          "status": "active"
+        },
+        "markdown": "",
+        "html": "",
+        "toc": [],
+        "links": [],
+        "backlinks": {
+          "relations": [
+            {
+              "id": "laurentti",
+              "section": "relations",
+              "title": "로렌티"
+            }
+          ],
+          "timeline": [],
+          "au-if": [
+            {
+              "id": "mermaid-au",
+              "section": "au-if",
+              "title": "인어공주AU"
+            }
+          ],
+          "mentions": []
+        }
+      },
+      {
         "id": "surihwa",
         "section": "characters",
         "file": "content/characters/surihwa.md",
@@ -21,11 +97,11 @@
           "id": "surihwa",
           "name": "서리화",
           "category": "main",
-          "theme_color": "#5B7DB1",
+          "theme_color": "#342151",
           "status": "active"
         },
-        "markdown": "> 테스트용 샘플 문서입니다.\n\n## 기본 프로필\n\n프로필 내용이 들어갈 자리입니다.\n\n## 개인 연대기\n\n- [[첫 만남]]: 이 사건이 서리화에게 남긴 변화 한 줄.\n- [[야슈톨라]]와 관련된 개인 에피소드 한 줄.",
-        "html": "<blockquote>\n<p>테스트용 샘플 문서입니다.</p>\n</blockquote>\n<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>프로필 내용이 들어갈 자리입니다.</p>\n<h2 id=\"개인-연대기\">개인 연대기</h2>\n<ul>\n<li><a class=\"wikilink\" data-id=\"01-first-meeting\" data-section=\"timeline\" href=\"#/timeline/01-first-meeting\">첫 만남</a>: 이 사건이 서리화에게 남긴 변화 한 줄.</li>\n<li><span class=\"wikilink-missing\">야슈톨라</span>와 관련된 개인 에피소드 한 줄.</li>\n</ul>",
+        "markdown": "## 기본 프로필\n\n프로필 내용이 들어갈 자리입니다.\n\n## 개인 연대기\n\n- [[상서고 첫 만남]]: 이 사건이 서리화에게 남긴 변화 한 줄.\n- [[야슈톨라]]와 관련된 개인 에피소드 한 줄.",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>프로필 내용이 들어갈 자리입니다.</p>\n<h2 id=\"개인-연대기\">개인 연대기</h2>\n<ul>\n<li><a class=\"wikilink\" data-id=\"01-white_archive1\" data-section=\"timeline\" href=\"#/timeline/01-white_archive1\">상서고 첫 만남</a>: 이 사건이 서리화에게 남긴 변화 한 줄.</li>\n<li><a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a>와 관련된 개인 에피소드 한 줄.</li>\n</ul>",
         "toc": [
           {
             "level": 2,
@@ -39,51 +115,143 @@
           }
         ],
         "links": [
-          "01-first-meeting"
+          "01-white_archive1",
+          "ystola"
         ],
         "backlinks": {
           "relations": [
             {
-              "id": "surihwa-ystola",
+              "id": "white_archive",
               "section": "relations",
-              "title": "서리화 & 야슈톨라"
+              "title": "상서고"
             }
           ],
           "timeline": [
             {
-              "id": "01-first-meeting",
+              "id": "01-white_archive1",
               "section": "timeline",
-              "title": "첫 만남"
+              "title": "상서고 첫 만남"
             }
           ],
           "au-if": [
             {
-              "id": "if-first-meeting",
+              "id": "ascian-if",
               "section": "au-if",
-              "title": "만나지 않았다면"
+              "title": "아씨엔IF"
+            },
+            {
+              "id": "mermaid-au",
+              "section": "au-if",
+              "title": "인어공주AU"
             }
           ],
           "mentions": []
+        }
+      },
+      {
+        "id": "ystola",
+        "section": "characters",
+        "file": "content/characters/ystola.md",
+        "title": "야슈톨라",
+        "meta": {
+          "id": "ystola",
+          "name": "야슈톨라",
+          "category": "external",
+          "theme_color": "#6e14b8",
+          "status": "active"
+        },
+        "markdown": "## 기본 프로필\n\n프로필 내용이 들어갈 자리입니다.\n\n## 개인 연대기\n\n- [[상서고 첫 만남]]: 이 사건이 야슈톨라에게 남긴 변화 한 줄.",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>프로필 내용이 들어갈 자리입니다.</p>\n<h2 id=\"개인-연대기\">개인 연대기</h2>\n<ul>\n<li><a class=\"wikilink\" data-id=\"01-white_archive1\" data-section=\"timeline\" href=\"#/timeline/01-white_archive1\">상서고 첫 만남</a>: 이 사건이 야슈톨라에게 남긴 변화 한 줄.</li>\n</ul>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          },
+          {
+            "level": 2,
+            "id": "개인-연대기",
+            "title": "개인 연대기"
+          }
+        ],
+        "links": [
+          "01-white_archive1"
+        ],
+        "backlinks": {
+          "relations": [
+            {
+              "id": "white_archive",
+              "section": "relations",
+              "title": "상서고"
+            }
+          ],
+          "timeline": [
+            {
+              "id": "01-white_archive1",
+              "section": "timeline",
+              "title": "상서고 첫 만남"
+            }
+          ],
+          "au-if": [
+            {
+              "id": "ascian-if",
+              "section": "au-if",
+              "title": "아씨엔IF"
+            },
+            {
+              "id": "mermaid-au",
+              "section": "au-if",
+              "title": "인어공주AU"
+            }
+          ],
+          "mentions": [
+            {
+              "id": "surihwa",
+              "section": "characters",
+              "title": "서리화"
+            }
+          ]
         }
       }
     ],
     "relations": [
       {
-        "id": "surihwa-ystola",
+        "id": "laurentti",
         "section": "relations",
-        "file": "content/relations/surihwa-ystola.md",
-        "title": "서리화 & 야슈톨라",
+        "file": "content/relations/laurentti.md",
+        "title": "로렌티",
         "meta": {
-          "id": "surihwa-ystola",
-          "title": "서리화 & 야슈톨라",
+          "id": "laurentti",
+          "title": "로렌티",
           "members": [
-            "surihwa"
+            "laurette",
+            "isnotti"
           ],
           "type": "pair",
           "status": "active"
         },
-        "markdown": "> 테스트용 샘플 문서입니다.\n\n## 호칭·말투\n\n| 화자 | 상대 | 호칭 | 말투 |\n| :--- | :--- | :--- | :--- |\n| [[서리화]] | [[야슈톨라]] | (미정) | (미정) |\n| [[야슈톨라]] | [[서리화]] | (미정) | (미정) |\n\n## 관계성 변화\n\n[[첫 만남]] 이후의 관계 변화가 들어갈 자리입니다.\n\n## 핵심 에피소드\n\n에피소드 내용이 들어갈 자리입니다.",
-        "html": "<blockquote>\n<p>테스트용 샘플 문서입니다.</p>\n</blockquote>\n<h2 id=\"호칭말투\">호칭·말투</h2>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">화자</th>\n<th style=\"text-align: left;\">상대</th>\n<th style=\"text-align: left;\">호칭</th>\n<th style=\"text-align: left;\">말투</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a></td>\n<td style=\"text-align: left;\"><span class=\"wikilink-missing\">야슈톨라</span></td>\n<td style=\"text-align: left;\">(미정)</td>\n<td style=\"text-align: left;\">(미정)</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><span class=\"wikilink-missing\">야슈톨라</span></td>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a></td>\n<td style=\"text-align: left;\">(미정)</td>\n<td style=\"text-align: left;\">(미정)</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"관계성-변화\">관계성 변화</h2>\n<p><a class=\"wikilink\" data-id=\"01-first-meeting\" data-section=\"timeline\" href=\"#/timeline/01-first-meeting\">첫 만남</a> 이후의 관계 변화가 들어갈 자리입니다.</p>\n<h2 id=\"핵심-에피소드\">핵심 에피소드</h2>\n<p>에피소드 내용이 들어갈 자리입니다.</p>",
+        "markdown": "",
+        "html": "",
+        "toc": [],
+        "links": []
+      },
+      {
+        "id": "white_archive",
+        "section": "relations",
+        "file": "content/relations/white_archive.md",
+        "title": "상서고",
+        "meta": {
+          "id": "white_archive",
+          "title": "상서고",
+          "members": [
+            "surihwa",
+            "ystola"
+          ],
+          "type": "pair",
+          "status": "active"
+        },
+        "markdown": "## 호칭·말투\n\n| 화자 | 상대 | 호칭 | 말투 |\n| :--- | :--- | :--- | :--- |\n| [[서리화]] | [[야슈톨라]] | (미정) | (미정) |\n| [[야슈톨라]] | [[서리화]] | (미정) | (미정) |\n\n## 관계성 변화\n\n[[상서고 첫 만남]] 이후의 관계 변화가 들어갈 자리입니다.\n\n## 핵심 에피소드\n\n에피소드 내용이 들어갈 자리입니다.",
+        "html": "<h2 id=\"호칭말투\">호칭·말투</h2>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">화자</th>\n<th style=\"text-align: left;\">상대</th>\n<th style=\"text-align: left;\">호칭</th>\n<th style=\"text-align: left;\">말투</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a></td>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a></td>\n<td style=\"text-align: left;\">(미정)</td>\n<td style=\"text-align: left;\">(미정)</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a></td>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a></td>\n<td style=\"text-align: left;\">(미정)</td>\n<td style=\"text-align: left;\">(미정)</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"관계성-변화\">관계성 변화</h2>\n<p><a class=\"wikilink\" data-id=\"01-white_archive1\" data-section=\"timeline\" href=\"#/timeline/01-white_archive1\">상서고 첫 만남</a> 이후의 관계 변화가 들어갈 자리입니다.</p>\n<h2 id=\"핵심-에피소드\">핵심 에피소드</h2>\n<p>에피소드 내용이 들어갈 자리입니다.</p>",
         "toc": [
           {
             "level": 2,
@@ -102,56 +270,56 @@
           }
         ],
         "links": [
-          "01-first-meeting",
-          "surihwa"
+          "01-white_archive1",
+          "surihwa",
+          "ystola"
         ]
       }
     ],
     "timeline": [
       {
-        "id": "01-first-meeting",
+        "id": "01-white_archive1",
         "section": "timeline",
-        "file": "content/timeline/01-first-meeting.md",
-        "title": "첫 만남",
+        "file": "content/timeline/01-white_archive1.md",
+        "title": "상서고 첫 만남",
         "meta": {
           "order": 1,
           "era": "신생 에오르제아",
-          "title": "첫 만남",
+          "title": "상서고 첫 만남",
           "members": [
-            "surihwa"
+            "surihwa",
+            "ystola"
           ],
           "status": "active"
         },
-        "markdown": "> 테스트용 샘플 문서입니다.\n\n[[서리화]]와 [[야슈톨라]]가 처음 만난 사건의 요약이 들어갈 자리입니다.\n\n<details>\n<summary>세부 내용</summary>\n\n세부 디테일이 들어갈 자리입니다.\n\n</details>",
-        "html": "<blockquote>\n<p>테스트용 샘플 문서입니다.</p>\n</blockquote>\n<p><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a>와 <span class=\"wikilink-missing\">야슈톨라</span>가 처음 만난 사건의 요약이 들어갈 자리입니다.</p>\n<details>\n<summary>세부 내용</summary>\n<p>세부 디테일이 들어갈 자리입니다.</p>\n</details>",
+        "markdown": "바다노래 어쩌구 동굴에서 서리화와 야슈톨라가 만남.\n\n<details>\n<summary>세부 내용</summary>\n\n서리화가 야슈톨라에게 강해지는 법을 가르쳐달라고 함.\n\n</details>",
+        "html": "<p>바다노래 어쩌구 동굴에서 서리화와 야슈톨라가 만남.</p>\n<details>\n<summary>세부 내용</summary>\n<p>서리화가 야슈톨라에게 강해지는 법을 가르쳐달라고 함.</p>\n</details>",
         "toc": [],
-        "links": [
-          "surihwa"
-        ]
+        "links": []
       }
     ],
     "au-if": [
       {
-        "id": "if-first-meeting",
+        "id": "ascian-if",
         "section": "au-if",
-        "file": "content/au-if/if-first-meeting.md",
-        "title": "만나지 않았다면",
+        "file": "content/au-if/ascian-if.md",
+        "title": "아씨엔IF",
         "meta": {
           "type": "if",
-          "title": "만나지 않았다면",
-          "branch_from": "01-first-meeting",
+          "title": "아씨엔IF",
           "members": [
-            "surihwa"
+            "surihwa",
+            "ystola"
           ],
           "status": "active"
         },
-        "markdown": "> 테스트용 샘플 문서입니다.\n\n## 분기점\n\n[[첫 만남]]이 일어나지 않았다는 가정입니다.\n\n## 달라진 전개\n\n[[서리화]]와 [[야슈톨라]]의 달라진 전개가 들어갈 자리입니다.",
-        "html": "<blockquote>\n<p>테스트용 샘플 문서입니다.</p>\n</blockquote>\n<h2 id=\"분기점\">분기점</h2>\n<p><a class=\"wikilink\" data-id=\"01-first-meeting\" data-section=\"timeline\" href=\"#/timeline/01-first-meeting\">첫 만남</a>이 일어나지 않았다는 가정입니다.</p>\n<h2 id=\"달라진-전개\">달라진 전개</h2>\n<p><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a>와 <span class=\"wikilink-missing\">야슈톨라</span>의 달라진 전개가 들어갈 자리입니다.</p>",
+        "markdown": "## IF\n\n[[서리화]]가 아씨엔인 IF.\n\n## 달라진 전개\n\n[[서리화]]와 [[야슈톨라]]의 달라진 전개가 들어갈 자리입니다.",
+        "html": "<h2 id=\"if\">IF</h2>\n<p><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a>가 아씨엔인 IF.</p>\n<h2 id=\"달라진-전개\">달라진 전개</h2>\n<p><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a>와 <a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a>의 달라진 전개가 들어갈 자리입니다.</p>",
         "toc": [
           {
             "level": 2,
-            "id": "분기점",
-            "title": "분기점"
+            "id": "if",
+            "title": "IF"
           },
           {
             "level": 2,
@@ -160,8 +328,40 @@
           }
         ],
         "links": [
-          "01-first-meeting",
-          "surihwa"
+          "surihwa",
+          "ystola"
+        ]
+      },
+      {
+        "id": "mermaid-au",
+        "section": "au-if",
+        "file": "content/au-if/mermaid-au.md",
+        "title": "인어공주AU",
+        "meta": {
+          "type": "au",
+          "title": "인어공주AU",
+          "members": [
+            "surihwa",
+            "ystola",
+            "laurette",
+            "isnotti"
+          ],
+          "status": "active"
+        },
+        "markdown": "## AU\n\n- [[서리화]]: 해군 대위\n- [[야슈톨라]]: 바다마녀\n- [[로레트]]: 세이렌\n- [[이스노티]]: 왕녀",
+        "html": "<h2 id=\"au\">AU</h2>\n<ul>\n<li><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a>: 해군 대위</li>\n<li><a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a>: 바다마녀</li>\n<li><a class=\"wikilink\" data-id=\"laurette\" data-section=\"characters\" href=\"#/characters/laurette\">로레트</a>: 세이렌</li>\n<li><a class=\"wikilink\" data-id=\"isnotti\" data-section=\"characters\" href=\"#/characters/isnotti\">이스노티</a>: 왕녀</li>\n</ul>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "au",
+            "title": "AU"
+          }
+        ],
+        "links": [
+          "surihwa",
+          "ystola",
+          "laurette",
+          "isnotti"
         ]
       }
     ]
