@@ -284,14 +284,15 @@ summary { font-weight: 600; cursor: pointer; }
 
 /* --- 연대기: 시점 | 세로선과 노드 | 사건 --- */
 
-.timeline-head {
+.page-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
 }
-.timeline-head h1 { margin: 0; }
+.page-head h1 { margin: 0; }
+.page-head + div > .doc-list, .page-head + div > .muted { margin-top: 24px; }
 .toggle { display: flex; margin-left: auto; }
 .toggle button {
   position: relative;
@@ -347,7 +348,7 @@ summary { font-weight: 600; cursor: pointer; }
 .event-info { line-height: 28px; }
 .event-info a { font-weight: 600; }
 .event-info p { margin: 0; font-size: 15px; line-height: 1.7; }
-.event-members { width: max-content; max-width: 100%; line-height: 20px; }
+.member-dots { width: max-content; max-width: 100%; line-height: 20px; }
 .timeline .event-info { padding-bottom: 28px; }
 .timeline li:last-child > * { padding-bottom: 0; }
 
@@ -359,6 +360,54 @@ summary { font-weight: 600; cursor: pointer; }
 .backlinks { margin-top: 64px; }
 .backlinks h3 { font-size: 16px; }
 .backlinks h3 .sub { margin-left: 4px; }
+
+/* --- 관계도 --- */
+
+/* 관계도에서는 목차 자리까지 넓게 쓴다. */
+.content:has(.graph-view) { grid-template-columns: minmax(0, 988px); }
+.content:has(.graph-view) .toc { display: none; }
+
+.graph-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 24px 0 12px; }
+.graph-tools .toggle { margin-left: 0; }
+.graph-body { display: grid; grid-template-columns: minmax(0, 1fr) 260px; border: 1px solid var(--line); }
+.graph-canvas { position: relative; height: 600px; overflow: hidden; }
+.graph-canvas > .muted { margin: 24px; }
+.graph-stage, .graph-groups, .graph-names { position: absolute; inset: 0; width: 100%; height: 100%; }
+.graph-groups, .graph-names { overflow: hidden; pointer-events: none; }
+
+.group-area { fill: #000000; fill-opacity: 0.015; stroke: #CCCCCC; stroke-width: 1; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.group-area.near { stroke: #000000; }
+.group-area.active { stroke: #000000; stroke-width: 1.5; stroke-dasharray: none; }
+.group-name {
+  fill: var(--muted);
+  stroke: #FFFFFF; /* 글자 둘레를 흰색으로 둘러 테두리와 겹쳐도 읽히게 한다. */
+  stroke-width: 5px;
+  paint-order: stroke;
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.group-name.near, .group-name.active { fill: #000000; }
+.group-name.active { text-decoration: underline; }
+.group-area.faded, .group-name.faded { opacity: 0.25; }
+
+.graph-panel { max-height: 600px; overflow-y: auto; padding: 16px; border-left: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
+.graph-panel h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 18px; }
+.graph-panel h3 { margin: 20px 0 6px; font-size: 14px; }
+.graph-panel p { margin: 0; }
+.graph-panel ul { margin: 0; padding: 0; list-style: none; }
+.graph-panel li + li { margin-top: 8px; }
+.graph-pick, .graph-clear { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.graph-pick:hover { text-decoration: underline; }
+.graph-clear { margin-top: 20px; color: var(--muted); text-decoration: underline; }
+.graph-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px !important; color: var(--muted); font-size: 12px; }
+.graph-panel .graph-legend li { margin: 0; }
+.legend { display: inline-block; width: 18px; height: 11px; margin-right: 5px; border: 1px solid #000000; border-radius: 3px; vertical-align: -1px; }
+.legend.main { border-width: 2px; }
+.legend.external { border-style: dashed; }
 
 /* --- 비공개 --- */
 
@@ -459,6 +508,9 @@ summary { font-weight: 600; cursor: pointer; }
   #search { font-size: 16px; } /* iOS 자동 확대 방지 */
 
   .content { padding: 28px 20px 64px; }
+  .graph-body { grid-template-columns: minmax(0, 1fr); }
+  .graph-canvas { height: 460px; }
+  .graph-panel { max-height: none; border-left: 0; border-top: 1px solid var(--line); }
   h1 { font-size: 26px; }
   h2, h3 { scroll-margin-top: 72px; }
   .infobox th { width: 96px; }

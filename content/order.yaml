@@ -1,0 +1,29 @@
+# 문서 순서. 위에서 아래로 적은 차례가 곧 순서다. 바꾸려면 줄을 옮긴 뒤 python scripts/build.py를 실행한다.
+# 인물과 조합은 id를, 사건은 .md를 뺀 파일명을 적는다.
+
+characters:
+  # 주요 인물
+  - surihwa  # 서리화
+  - carneades  # 카르네아데스
+  - laurette  # 로레트 모린
+  - isnotti  # 이스노티 헤멜
+  - maren  # 마렌 비아
+  - gretin  # 그레틴 비아
+  - papaya  # 파파야 파야
+  # 주변 인물
+  - blanc  # 블랑
+  - eckharda  # 에카르다
+  - philomene  # 필로멘 모린
+  # 외부 인연
+  - ivelin  # 이벨린 오를레앙
+  - ystola  # 야슈톨라
+
+relations:
+  - white_archive  # 상서고
+  - iverihwa  # 혼명
+  - laurentti  # 로렌티
+
+# 여기에 적지 않은 사건은 세로선에서 빠져 시간대 맨 아래 목록에 나온다.
+timeline:
+  # 신생 에오르제아
+  - 01-white_archive1  # 상서고 첫 만남

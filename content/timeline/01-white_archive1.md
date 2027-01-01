@@ -1,5 +1,4 @@
 ---
-order: 1
 era: 신생 에오르제아
 title: 상서고 첫 만남
 members: [surihwa, ystola]

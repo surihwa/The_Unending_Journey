@@ -29,12 +29,15 @@ const CATEGORIES = [ // 인물 도감의 세부 분류 (표시 순서)
   { key: "sub", label: "주변 인물" },
   { key: "external", label: "외부 인연" },
 ];
+const DEFAULT_COLOR = "#999999"; // 테마색이 없는 인물의 도트·바 색. 프로필의 대표색은 비워 둔다.
 const NEUTRAL = "#000000"; // 테마색이 없는 문서의 바 색
 
 const $ = (id) => document.getElementById(id);
 const docs = new Map(); // id → 문서
 const sections = {}; // 섹션 → 문서 목록
 let eras = []; // 연대기의 시간대 (표시 순서)
+const SHOW_GRAPH = false; // 관계도(graph.js)는 미완성이라 숨겨 둔다. true로 바꾸면 보기 전환 토글이 나온다.
+let relationsAsGraph = false; // 인연의 실타래를 관계도로 보는지 여부. 다른 문서에 다녀와도 유지한다.
 let majorOnly = false; // 연대기에서 주요 사건만 보는지 여부. 다른 문서에 다녀와도 유지한다.
 let current = null; // 현재 그려진 경로
 let secretState = "locked"; // locked → opening → open
@@ -80,9 +83,11 @@ function addDocs(newSections) {
 
 // --- 테마색: 원본 Hex를 배경색·테두리색에만 쓴다 -----------------------------
 
+const colorOf = (character) => character.meta.theme_color || DEFAULT_COLOR;
+
 function colorsOf(doc) {
-  if (doc.section === "characters") return [doc.meta.theme_color];
-  if (doc.section === "relations" && doc.meta.members.length) return doc.meta.members.map((id) => docs.get(id).meta.theme_color);
+  if (doc.section === "characters") return [colorOf(doc)];
+  if (doc.section === "relations" && doc.meta.members.length) return doc.meta.members.map((id) => colorOf(docs.get(id)));
   return [NEUTRAL];
 }
 
@@ -98,7 +103,7 @@ function colorBar(className, colors) {
 
 function dot(character) {
   const el = h("span", { className: "dot", "aria-hidden": "true" });
-  el.style.backgroundColor = character.meta.theme_color;
+  el.style.backgroundColor = colorOf(character);
   return el;
 }
 
@@ -181,7 +186,7 @@ function infoRows(doc) {
     return [
       ["이름", meta.name],
       ["분류", CATEGORIES.find((c) => c.key === meta.category).label],
-      ["대표색", h("span", {}, swatch, ...(meta.theme_color_name
+      ["대표색", meta.theme_color && h("span", {}, swatch, ...(meta.theme_color_name
         ? [meta.theme_color_name, " ", sub(meta.theme_color)] : [meta.theme_color]))],
     ];
   }
@@ -302,7 +307,7 @@ function renderDoc(doc) {
     colorBar("bar-title", colorsOf(doc)),
     h("h1", {}, doc.title),
     infobox(doc), body(doc), backlinks(doc));
-  if (doc.section === "characters") article.style.setProperty("--accent", doc.meta.theme_color);
+  if (doc.section === "characters") article.style.setProperty("--accent", colorOf(doc));
   return article;
 }
 
@@ -310,6 +315,7 @@ function renderSection(menu, sectionKey) {
   const heading = [h("h1", {}, menu.label, sub(menu.sub)), menu.key === "secret" ? secretTabs(sectionKey) : null];
   const list = sections[sectionKey];
   if (sectionKey === "timeline") return renderTimelinePage(heading, list);
+  if (sectionKey === "relations" && SHOW_GRAPH) return renderRelationsPage(heading, list);
   if (!list.length) return h("article", {}, heading, h("p", { className: "muted" }, "아직 문서가 없습니다."));
   if (sectionKey !== "characters") return h("article", {}, heading, docList(list));
   // 인물은 분류별로 나누며, 문서가 없는 분류는 표시하지 않는다.
@@ -319,23 +325,40 @@ function renderSection(menu, sectionKey) {
   }));
 }
 
-function renderTimelinePage(heading, list) {
-  const timeline = h("div");
-  const buttons = [[false, "전체"], [true, "주요 사건"]].map(([value, label]) => {
-    const button = h("button", { type: "button" }, label);
-    button.addEventListener("click", () => { majorOnly = value; update(); });
+// 제목 오른쪽에 둘 중 하나를 고르는 토글이 있는 화면. draw(값)이 아래 내용을 그린다.
+function togglePage(heading, label, options, initial, draw) {
+  const content = h("div");
+  const buttons = options.map(([value, text]) => {
+    const button = h("button", { type: "button" }, text);
+    button.addEventListener("click", () => update(value));
     return [value, button];
   });
-  function update() {
-    for (const [value, button] of buttons) button.setAttribute("aria-pressed", String(value === majorOnly));
-    timeline.replaceChildren(...renderTimeline(majorOnly ? list.filter((doc) => doc.meta.major) : list));
+  function update(current) {
+    for (const [value, button] of buttons) button.setAttribute("aria-pressed", String(value === current));
+    content.replaceChildren(...[draw(current)].flat());
   }
-  update();
-  return h("article", {}, h("div", { className: "timeline-head" }, heading,
-    h("div", { className: "toggle", role: "group", "aria-label": "사건 필터" }, buttons.map(([, button]) => button))), timeline);
+  update(initial);
+  return h("article", {}, h("div", { className: "page-head" }, heading,
+    h("div", { className: "toggle", role: "group", "aria-label": label }, buttons.map(([, button]) => button))), content);
 }
 
-// 시간대마다 order가 있는 사건은 세로선 위에, 없는 사건은 그 아래 목록에 둔다.
+function renderTimelinePage(heading, list) {
+  return togglePage(heading, "사건 필터", [[false, "전체"], [true, "주요 사건"]], majorOnly, (value) => {
+    majorOnly = value;
+    return renderTimeline(value ? list.filter((doc) => doc.meta.major) : list);
+  });
+}
+
+function renderRelationsPage(heading, list) {
+  return togglePage(heading, "보기 방식", [[false, "목록 보기"], [true, "관계도 보기"]], relationsAsGraph, (value) => {
+    relationsAsGraph = value;
+    destroyGraph();
+    if (value) return renderGraphView();
+    return list.length ? docList(list) : h("p", { className: "muted" }, "아직 문서가 없습니다.");
+  });
+}
+
+// 시간대마다 순서(content/order.yaml)가 있는 사건은 세로선 위에, 없는 사건은 그 아래 목록에 둔다.
 // 사건이 없는 시간대도 표시한다. 사건의 순서는 빌드가 정해 둔 그대로 쓴다.
 function renderTimeline(list) {
   const isOrdered = (doc) => Number.isInteger(doc.meta.order);
@@ -353,18 +376,24 @@ function renderTimeline(list) {
 }
 
 function eventInfo(doc) {
-  const members = doc.meta.members.map((id) => docs.get(id));
-  const names = members.map((member) => member.title).join(", ");
   return h("div", { className: "event-info" }, docLink(doc),
     doc.meta.summary ? h("p", {}, doc.meta.summary) : null,
-    members.length ? h("div", { className: "event-members", role: "img", "aria-label": `등장 인물: ${names}`, title: names }, members.map(dot)) : null);
+    memberDots(doc));
+}
+
+// 이름 없이 테마색 도트만 나열한다. 마우스를 올리면 이름이 나온다.
+function memberDots(doc) {
+  const members = doc.meta.members.map((id) => docs.get(id));
+  if (!members.length) return null;
+  const names = members.map((member) => member.title).join(", ");
+  return h("div", { className: "member-dots", role: "img", "aria-label": `인물: ${names}`, title: names }, members.map(dot));
 }
 
 function docList(list) {
   return h("ul", { className: "doc-list" }, list.map((doc) => {
     const type = doc.meta.type?.toUpperCase();
     const note = { "au-if": type, "secret/au-if": type }[doc.section];
-    return h("li", {}, docLink(doc), note ? sub(String(note)) : null);
+    return h("li", {}, docLink(doc), doc.section === "relations" ? memberDots(doc) : null, note ? sub(String(note)) : null);
   }));
 }
 
@@ -506,6 +535,7 @@ function render(force = false) {
     else if (doc) page = renderDoc(doc);
     else if (menu && sections[route.section] && !route.id) page = renderSection(menu, route.section);
     else page = h("article", {}, h("h1", {}, "문서를 찾을 수 없습니다"), h("p", {}, h("a", { href: "#/" }, "인물 도감으로 이동")));
+    if (!page.querySelector(".graph-view")) destroyGraph();
     $("main").replaceChildren(page);
     renderMenu(route);
     renderToc(doc);

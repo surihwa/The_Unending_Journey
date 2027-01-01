@@ -21,35 +21,32 @@
           "id": "surihwa",
           "name": "서리화",
           "category": "main",
-          "order": 1,
           "status": "active",
           "theme_color": "#342151",
-          "theme_color_name": "Midnight Iris 어두운 보라색"
+          "theme_color_name": "Midnight Iris 어두운 보라색",
+          "order": 1
         },
-        "markdown": "## 기본 프로필\n\n프로필 내용이 들어갈 자리입니다.\n\n## 개인 연대기\n\n- [[상서고 첫 만남]]: 이 사건이 서리화에게 남긴 변화 한 줄.\n- [[야슈톨라]]와 관련된 개인 에피소드 한 줄.",
-        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>프로필 내용이 들어갈 자리입니다.</p>\n<h2 id=\"개인-연대기\">개인 연대기</h2>\n<ul>\n<li><a class=\"wikilink\" data-id=\"01-white_archive1\" data-section=\"timeline\" href=\"#/timeline/01-white_archive1\">상서고 첫 만남</a>: 이 사건이 서리화에게 남긴 변화 한 줄.</li>\n<li><a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a>와 관련된 개인 에피소드 한 줄.</li>\n</ul>",
+        "markdown": "## 기본 프로필\n\n서리화 Surihwa\n빛의 전사/영웅/새벽의 모험가\n엘레젠 숲부족/여성/23세/학자/기공사\n외모: 짙은 보라색 단발, 파랑 투톤/은색 눈/짧고 뾰족한 귀/183cm/마른근육\n성격: 차분함/논리적/솔직함/책임감\n상징: 어두운 보라색/책/겨울\n출신: 이슈가르드",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>서리화 Surihwa<br />\n빛의 전사/영웅/새벽의 모험가<br />\n엘레젠 숲부족/여성/23세/학자/기공사<br />\n외모: 짙은 보라색 단발, 파랑 투톤/은색 눈/짧고 뾰족한 귀/183cm/마른근육<br />\n성격: 차분함/논리적/솔직함/책임감<br />\n상징: 어두운 보라색/책/겨울<br />\n출신: 이슈가르드</p>",
         "toc": [
           {
             "level": 2,
             "id": "기본-프로필",
             "title": "기본 프로필"
-          },
-          {
-            "level": 2,
-            "id": "개인-연대기",
-            "title": "개인 연대기"
           }
         ],
-        "links": [
-          "01-white_archive1",
-          "ystola"
-        ],
+        "links": [],
         "backlinks": {
           "relations": [
             {
               "id": "white_archive",
               "section": "relations",
               "title": "상서고"
+            },
+            {
+              "id": "iverihwa",
+              "section": "relations",
+              "title": "혼명"
             }
           ],
           "timeline": [
@@ -75,6 +72,41 @@
         }
       },
       {
+        "id": "carneades",
+        "section": "characters",
+        "file": "content/characters/carneades.md",
+        "title": "카르네아데스",
+        "meta": {
+          "id": "carneades",
+          "name": "카르네아데스",
+          "aliases": [
+            "아젬",
+            "카른"
+          ],
+          "category": "main",
+          "status": "active",
+          "theme_color": "#ff9302",
+          "theme_color_name": "Solar Ember 불타는 태양색",
+          "order": 2
+        },
+        "markdown": "## 기본 프로필\n\n카르네아데스 Carneades\n카른/14인 위원회 아젬\n고대인/여성/성인/만능(전사/학자/용기사와 비슷한 전투방식)\n외모: 하늘색 숏컷/주황색 눈/덩치는 비교적 작은편\n성격: 사교적/열정적/대담함/고집 셈\n상징: 선명한 주황색/태양/하늘\n출신: 아모로트",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>카르네아데스 Carneades<br />\n카른/14인 위원회 아젬<br />\n고대인/여성/성인/만능(전사/학자/용기사와 비슷한 전투방식)<br />\n외모: 하늘색 숏컷/주황색 눈/덩치는 비교적 작은편<br />\n성격: 사교적/열정적/대담함/고집 셈<br />\n상징: 선명한 주황색/태양/하늘<br />\n출신: 아모로트</p>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          }
+        ],
+        "links": [],
+        "backlinks": {
+          "relations": [],
+          "timeline": [],
+          "au-if": [],
+          "mentions": []
+        }
+      },
+      {
         "id": "laurette",
         "section": "characters",
         "file": "content/characters/laurette.md",
@@ -86,14 +118,20 @@
             "로레트"
           ],
           "category": "main",
-          "order": 2,
           "status": "active",
           "theme_color": "#fae04f",
-          "theme_color_name": "Limoncello Glow 샛노란색"
+          "theme_color_name": "Limoncello Glow 샛노란색",
+          "order": 3
         },
-        "markdown": "",
-        "html": "",
-        "toc": [],
+        "markdown": "## 기본 프로필\n\n로레트 모린 Laurette Morin\n로렛\n엘레젠 황혼부족/여성/25세/음유시인\n외모: 밀발 병지숏컷/노랑, 연두색 오드아이/뾰족하고 긴 귀/194cm/깡마름\n성격: 밝음/능글맞음/꾸며냄/우아함\n상징: 샛노란색/꾀꼬리/짙은 녹음\n출신: 검은장막 숲 황혼부족 마을",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>로레트 모린 Laurette Morin<br />\n로렛<br />\n엘레젠 황혼부족/여성/25세/음유시인<br />\n외모: 밀발 병지숏컷/노랑, 연두색 오드아이/뾰족하고 긴 귀/194cm/깡마름<br />\n성격: 밝음/능글맞음/꾸며냄/우아함<br />\n상징: 샛노란색/꾀꼬리/짙은 녹음<br />\n출신: 검은장막 숲 황혼부족 마을</p>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          }
+        ],
         "links": [],
         "backlinks": {
           "relations": [
@@ -126,14 +164,20 @@
             "이스노티"
           ],
           "category": "main",
-          "order": 3,
           "status": "active",
           "theme_color": "#0f163a",
-          "theme_color_name": "Midnight Herald 어두운 파란색"
+          "theme_color_name": "Midnight Herald 어두운 파란색",
+          "order": 4
         },
-        "markdown": "",
-        "html": "",
-        "toc": [],
+        "markdown": "## 기본 프로필\n\n이스노티 헤멜 Isnotti Hermell\n노티/로레트 호위\n비나 비에라/여성/48세/암흑기사\n외모: 어두운 남색의 곱슬 포니테일/하늘색 눈/복실하고 길게 뻗은 귀/파란 얼굴문신/179cm/두툼한 근육\n성격: 퉁명스러움/희생적/비관적/내향적\n상징: 어두운 남색/밤하늘/설원",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>이스노티 헤멜 Isnotti Hermell<br />\n노티/로레트 호위<br />\n비나 비에라/여성/48세/암흑기사<br />\n외모: 어두운 남색의 곱슬 포니테일/하늘색 눈/복실하고 길게 뻗은 귀/파란 얼굴문신/179cm/두툼한 근육<br />\n성격: 퉁명스러움/희생적/비관적/내향적<br />\n상징: 어두운 남색/밤하늘/설원</p>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          }
+        ],
         "links": [],
         "backlinks": {
           "relations": [
@@ -155,6 +199,231 @@
         }
       },
       {
+        "id": "maren",
+        "section": "characters",
+        "file": "content/characters/maren.md",
+        "title": "마렌 비아",
+        "meta": {
+          "id": "maren",
+          "name": "마렌 비아",
+          "aliases": [
+            "마렌"
+          ],
+          "category": "main",
+          "status": "active",
+          "order": 5
+        },
+        "markdown": "## 기본 프로필\n\n마렌 비아 Maren Via\n무역상인/전직 해적\n라바 비에라/여성/1nn세\n외모: 흑발 숏컷/적안/접힌 귀/금색 얼굴문신/185cm\n성격: 쾌활함/\n상징: \n출신: 골모어 대밀림",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>마렌 비아 Maren Via<br />\n무역상인/전직 해적<br />\n라바 비에라/여성/1nn세<br />\n외모: 흑발 숏컷/적안/접힌 귀/금색 얼굴문신/185cm<br />\n성격: 쾌활함/<br />\n상징: <br />\n출신: 골모어 대밀림</p>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          }
+        ],
+        "links": [],
+        "backlinks": {
+          "relations": [],
+          "timeline": [],
+          "au-if": [],
+          "mentions": []
+        }
+      },
+      {
+        "id": "gretin",
+        "section": "characters",
+        "file": "content/characters/gretin.md",
+        "title": "그레틴 비아",
+        "meta": {
+          "id": "gretin",
+          "name": "그레틴 비아",
+          "aliases": [
+            "그레틴",
+            "티나"
+          ],
+          "category": "main",
+          "status": "active",
+          "order": 6
+        },
+        "markdown": "## 기본 프로필\n\n그레틴 비아 Gretin Via\n티나/니므 해병대\n라바 비에라/여성/20세\n외모: 채도낮은 적발 숏컷에 꽁지 한가닥/금안/접힌 귀/금색 얼굴문신/191cm/탄탄한 근육\n성격: 단순함/\n상징: \n출신: 라노시아 근방의 바다",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>그레틴 비아 Gretin Via<br />\n티나/니므 해병대<br />\n라바 비에라/여성/20세<br />\n외모: 채도낮은 적발 숏컷에 꽁지 한가닥/금안/접힌 귀/금색 얼굴문신/191cm/탄탄한 근육<br />\n성격: 단순함/<br />\n상징: <br />\n출신: 라노시아 근방의 바다</p>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          }
+        ],
+        "links": [],
+        "backlinks": {
+          "relations": [],
+          "timeline": [],
+          "au-if": [],
+          "mentions": []
+        }
+      },
+      {
+        "id": "papaya",
+        "section": "characters",
+        "file": "content/characters/papaya.md",
+        "title": "파파야 파야",
+        "meta": {
+          "id": "papaya",
+          "name": "파파야 파야",
+          "aliases": [
+            "파파야"
+          ],
+          "category": "main",
+          "status": "active",
+          "order": 7
+        },
+        "markdown": "## 기본 프로필\n\n파파야 파야 Papaya Paya\n니므 해병대 학자\n라라펠 사막 부족/여성/19세\n외모: 밝은 금발 단발/청록색 눈/주근깨/뾰족하고 짧은 귀/\n성격: 고지식함/까칠함\n상징: \n출신:",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>파파야 파야 Papaya Paya<br />\n니므 해병대 학자<br />\n라라펠 사막 부족/여성/19세<br />\n외모: 밝은 금발 단발/청록색 눈/주근깨/뾰족하고 짧은 귀/<br />\n성격: 고지식함/까칠함<br />\n상징: <br />\n출신:</p>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          }
+        ],
+        "links": [],
+        "backlinks": {
+          "relations": [],
+          "timeline": [],
+          "au-if": [],
+          "mentions": []
+        }
+      },
+      {
+        "id": "blanc",
+        "section": "characters",
+        "file": "content/characters/blanc.md",
+        "title": "블랑",
+        "meta": {
+          "id": "blanc",
+          "name": "블랑",
+          "category": "sub",
+          "status": "active",
+          "order": 8
+        },
+        "markdown": "## 기본 프로필\n\n블랑 Blanc\n평민 신학생\n엘레젠 숲부족/여성/서리화+4살\n외모: 연주황색 숏컷/연한 분홍색 눈/비교적 둥글고 큰 귀/186cm\n성격: 온화함\n상징: 붉은톤 연분홍색\n출신: 이슈가르드",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>블랑 Blanc<br />\n평민 신학생<br />\n엘레젠 숲부족/여성/서리화+4살<br />\n외모: 연주황색 숏컷/연한 분홍색 눈/비교적 둥글고 큰 귀/186cm<br />\n성격: 온화함<br />\n상징: 붉은톤 연분홍색<br />\n출신: 이슈가르드</p>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          }
+        ],
+        "links": [],
+        "backlinks": {
+          "relations": [],
+          "timeline": [],
+          "au-if": [],
+          "mentions": []
+        }
+      },
+      {
+        "id": "eckharda",
+        "section": "characters",
+        "file": "content/characters/eckharda.md",
+        "title": "에카르다",
+        "meta": {
+          "id": "eckharda",
+          "name": "에카르다",
+          "category": "sub",
+          "status": "active",
+          "order": 9
+        },
+        "markdown": "## 기본 프로필\n\n에카르다 Eckharda\n휴런 중원부족/여성/암흑기사\n외모: 연한 파란색 단발/금안/콧등 흉터/157cm/다부짐\n성격: 단호함\n상징: \n출신: 이슈가르드",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>에카르다 Eckharda<br />\n휴런 중원부족/여성/암흑기사<br />\n외모: 연한 파란색 단발/금안/콧등 흉터/157cm/다부짐<br />\n성격: 단호함<br />\n상징: <br />\n출신: 이슈가르드</p>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          }
+        ],
+        "links": [],
+        "backlinks": {
+          "relations": [],
+          "timeline": [],
+          "au-if": [],
+          "mentions": []
+        }
+      },
+      {
+        "id": "philomene",
+        "section": "characters",
+        "file": "content/characters/philomene.md",
+        "title": "필로멘 모린",
+        "meta": {
+          "id": "philomene",
+          "name": "필로멘 모린",
+          "aliases": [
+            "필로멘"
+          ],
+          "category": "sub",
+          "status": "active",
+          "order": 10
+        },
+        "markdown": "## 기본 프로필\n\n필로멘 모린 Philomene Morin\n엘레젠 황혼부족/여성\n외모: 밀발 병지단발/노란색 눈/노란색 얼굴문신/뾰족하고 긴 귀\n성격:\n상징:\n출신: 검은장막 숲 황혼부족 마을",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>필로멘 모린 Philomene Morin<br />\n엘레젠 황혼부족/여성<br />\n외모: 밀발 병지단발/노란색 눈/노란색 얼굴문신/뾰족하고 긴 귀<br />\n성격:<br />\n상징:<br />\n출신: 검은장막 숲 황혼부족 마을</p>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          }
+        ],
+        "links": [],
+        "backlinks": {
+          "relations": [],
+          "timeline": [],
+          "au-if": [],
+          "mentions": []
+        }
+      },
+      {
+        "id": "ivelin",
+        "section": "characters",
+        "file": "content/characters/ivelin.md",
+        "title": "이벨린 오를레앙",
+        "meta": {
+          "id": "ivelin",
+          "name": "이벨린 오를레앙",
+          "aliases": [
+            "이브"
+          ],
+          "category": "external",
+          "status": "active",
+          "order": 11
+        },
+        "markdown": "## 기본 프로필\n\n이벨린 오를레앙 Ivelin Oreleang\n이브/귀족/얼굴 없는 천사\n휴런 중원부족/여성/25세\n외모: 갈색 긴 웨이브머리/갈색 눈/170cm\n성격:\n상징: 올리브색\n출신: 이슈가르드",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>이벨린 오를레앙 Ivelin Oreleang<br />\n이브/귀족/얼굴 없는 천사<br />\n휴런 중원부족/여성/25세<br />\n외모: 갈색 긴 웨이브머리/갈색 눈/170cm<br />\n성격:<br />\n상징: 올리브색<br />\n출신: 이슈가르드</p>",
+        "toc": [
+          {
+            "level": 2,
+            "id": "기본-프로필",
+            "title": "기본 프로필"
+          }
+        ],
+        "links": [],
+        "backlinks": {
+          "relations": [
+            {
+              "id": "iverihwa",
+              "section": "relations",
+              "title": "혼명"
+            }
+          ],
+          "timeline": [],
+          "au-if": [],
+          "mentions": []
+        }
+      },
+      {
         "id": "ystola",
         "section": "characters",
         "file": "content/characters/ystola.md",
@@ -165,25 +434,19 @@
           "category": "external",
           "status": "active",
           "theme_color": "#6e14b8",
-          "theme_color_name": "Violet Obsidian 진한 보라색"
+          "theme_color_name": "Violet Obsidian 진한 보라색",
+          "order": 12
         },
-        "markdown": "## 기본 프로필\n\n프로필 내용이 들어갈 자리입니다.\n\n## 개인 연대기\n\n- [[상서고 첫 만남]]: 이 사건이 야슈톨라에게 남긴 변화 한 줄.",
-        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>프로필 내용이 들어갈 자리입니다.</p>\n<h2 id=\"개인-연대기\">개인 연대기</h2>\n<ul>\n<li><a class=\"wikilink\" data-id=\"01-white_archive1\" data-section=\"timeline\" href=\"#/timeline/01-white_archive1\">상서고 첫 만남</a>: 이 사건이 야슈톨라에게 남긴 변화 한 줄.</li>\n</ul>",
+        "markdown": "## 기본 프로필\n\n야슈톨라 Y'stola\n미코테 태양의 추종자/여성/33세/마녀",
+        "html": "<h2 id=\"기본-프로필\">기본 프로필</h2>\n<p>야슈톨라 Y'stola<br />\n미코테 태양의 추종자/여성/33세/마녀</p>",
         "toc": [
           {
             "level": 2,
             "id": "기본-프로필",
             "title": "기본 프로필"
-          },
-          {
-            "level": 2,
-            "id": "개인-연대기",
-            "title": "개인 연대기"
           }
         ],
-        "links": [
-          "01-white_archive1"
-        ],
+        "links": [],
         "backlinks": {
           "relations": [
             {
@@ -211,37 +474,11 @@
               "title": "인어공주AU"
             }
           ],
-          "mentions": [
-            {
-              "id": "surihwa",
-              "section": "characters",
-              "title": "서리화"
-            }
-          ]
+          "mentions": []
         }
       }
     ],
     "relations": [
-      {
-        "id": "laurentti",
-        "section": "relations",
-        "file": "content/relations/laurentti.md",
-        "title": "로렌티",
-        "meta": {
-          "id": "laurentti",
-          "title": "로렌티",
-          "members": [
-            "laurette",
-            "isnotti"
-          ],
-          "type": "pair",
-          "status": "active"
-        },
-        "markdown": "",
-        "html": "",
-        "toc": [],
-        "links": []
-      },
       {
         "id": "white_archive",
         "section": "relations",
@@ -255,7 +492,8 @@
             "ystola"
           ],
           "type": "pair",
-          "status": "active"
+          "status": "active",
+          "order": 1
         },
         "markdown": "## 호칭·말투\n\n| 화자 | 상대 | 호칭 | 말투 |\n| :--- | :--- | :--- | :--- |\n| [[서리화]] | [[야슈톨라]] | (미정) | (미정) |\n| [[야슈톨라]] | [[서리화]] | (미정) | (미정) |\n\n## 관계성 변화\n\n[[상서고 첫 만남]] 이후의 관계 변화가 들어갈 자리입니다.\n\n## 핵심 에피소드\n\n에피소드 내용이 들어갈 자리입니다.",
         "html": "<h2 id=\"호칭말투\">호칭·말투</h2>\n<table>\n<thead>\n<tr>\n<th style=\"text-align: left;\">화자</th>\n<th style=\"text-align: left;\">상대</th>\n<th style=\"text-align: left;\">호칭</th>\n<th style=\"text-align: left;\">말투</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a></td>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a></td>\n<td style=\"text-align: left;\">(미정)</td>\n<td style=\"text-align: left;\">(미정)</td>\n</tr>\n<tr>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"ystola\" data-section=\"characters\" href=\"#/characters/ystola\">야슈톨라</a></td>\n<td style=\"text-align: left;\"><a class=\"wikilink\" data-id=\"surihwa\" data-section=\"characters\" href=\"#/characters/surihwa\">서리화</a></td>\n<td style=\"text-align: left;\">(미정)</td>\n<td style=\"text-align: left;\">(미정)</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"관계성-변화\">관계성 변화</h2>\n<p><a class=\"wikilink\" data-id=\"01-white_archive1\" data-section=\"timeline\" href=\"#/timeline/01-white_archive1\">상서고 첫 만남</a> 이후의 관계 변화가 들어갈 자리입니다.</p>\n<h2 id=\"핵심-에피소드\">핵심 에피소드</h2>\n<p>에피소드 내용이 들어갈 자리입니다.</p>",
@@ -281,6 +519,48 @@
           "surihwa",
           "ystola"
         ]
+      },
+      {
+        "id": "iverihwa",
+        "section": "relations",
+        "file": "content/relations/iverihwa.md",
+        "title": "혼명",
+        "meta": {
+          "id": "iverihwa",
+          "title": "혼명",
+          "members": [
+            "surihwa",
+            "ivelin"
+          ],
+          "type": "pair",
+          "status": "active",
+          "order": 2
+        },
+        "markdown": "",
+        "html": "",
+        "toc": [],
+        "links": []
+      },
+      {
+        "id": "laurentti",
+        "section": "relations",
+        "file": "content/relations/laurentti.md",
+        "title": "로렌티",
+        "meta": {
+          "id": "laurentti",
+          "title": "로렌티",
+          "members": [
+            "laurette",
+            "isnotti"
+          ],
+          "type": "pair",
+          "status": "active",
+          "order": 3
+        },
+        "markdown": "",
+        "html": "",
+        "toc": [],
+        "links": []
       }
     ],
     "timeline": [
@@ -290,14 +570,14 @@
         "file": "content/timeline/01-white_archive1.md",
         "title": "상서고 첫 만남",
         "meta": {
-          "order": 1,
           "era": "신생 에오르제아",
           "title": "상서고 첫 만남",
           "members": [
             "surihwa",
             "ystola"
           ],
-          "status": "active"
+          "status": "active",
+          "order": 1
         },
         "markdown": "바다노래 어쩌구 동굴에서 서리화와 야슈톨라가 만남.\n\n<details>\n<summary>세부 내용</summary>\n\n서리화가 야슈톨라에게 강해지는 법을 가르쳐달라고 함.\n\n</details>",
         "html": "<p>바다노래 어쩌구 동굴에서 서리화와 야슈톨라가 만남.</p>\n<details>\n<summary>세부 내용</summary>\n<p>서리화가 야슈톨라에게 강해지는 법을 가르쳐달라고 함.</p>\n</details>",

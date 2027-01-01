@@ -34,6 +34,7 @@ except ModuleNotFoundError as exc:
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
+ORDER_PATH = CONTENT / "order.yaml"  # 섹션별 문서 순서
 COLORS_PATH = CONTENT / "colors.yaml"  # 인물 id → 테마색 코드와 색상명
 ARCHIVE_PATH = ROOT / "data" / "archive.json"
 SECRET_PATH = ROOT / "data" / "secret_raw.json"
@@ -76,31 +77,62 @@ THEME_COLOR = re.compile(r"(#[0-9A-Fa-f]{6})(?:\s+(\S.*?))?\s*")  # 코드와 �
 SECRET_HREF = re.compile(r"""href\s*=\s*["']?[^"'\s>]*#/?secret\b""", re.I)
 WIKILINK = r"\[\[([^\[\]\n]+)\]\]"
 
+ORDERED_SECTIONS = ("characters", "relations", "timeline")
+
 errors = []
 warnings = []
+orders = {s: {} for s in ORDERED_SECTIONS}  # 섹션 → {id: 순서}. load_orders()가 채운다.
 colors = {}  # 인물 id → (코드, 색상명). load_colors()가 채운다.
 
 
 # --- 읽기와 검증 ---------------------------------------------------------
 
-def load_colors():
-    """인물 테마색을 한 파일에서 읽는다. 인물 문서에는 색을 적지 않는다."""
-    file = COLORS_PATH.relative_to(ROOT).as_posix()
+def read_settings(path, example):
+    """여러 문서의 값을 한곳에서 관리하는 YAML 파일을 읽는다."""
+    file = path.relative_to(ROOT).as_posix()
     try:
-        data = yaml.safe_load(COLORS_PATH.read_text(encoding="utf-8-sig"))
+        data = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
     except FileNotFoundError:
-        errors.append(f"{file}: 테마색 파일이 없습니다.")
-        return
+        errors.append(f"{file}: 파일이 없습니다.")
     except yaml.YAMLError as exc:
         errors.append(f"{file}: 문법 오류: {exc}")
-        return
-    if not isinstance(data, dict):
-        errors.append(f"{file}: 'id: \"#RRGGBB 색상명\"' 형식이어야 합니다.")
-        return
+    else:
+        if isinstance(data, dict):
+            return file, data
+        errors.append(f"{file}: {example} 형식이어야 합니다.")
+    return file, {}
+
+
+def load_orders():
+    """문서 순서를 한 파일에서 읽는다. 위에서 아래로 적은 차례가 곧 순서다."""
+    file, data = read_settings(ORDER_PATH, "'섹션: 목록'")
+    for section, ids in data.items():
+        if section not in orders:
+            errors.append(f"{file}: '{section}'은 쓸 수 없습니다. {', '.join(ORDERED_SECTIONS)}만 적을 수 있습니다.")
+        elif ids is not None and not (isinstance(ids, list) and all(isinstance(i, str) for i in ids)):
+            errors.append(f"{file}: {section} 아래에는 '- id'를 한 줄에 하나씩 적어야 합니다.")
+        else:
+            for number, doc_id in enumerate(ids or [], 1):
+                if doc_id in orders[section]:
+                    errors.append(f"{file}: {section}에 '{doc_id}'가 두 번 있습니다.")
+                orders[section][doc_id] = number
+
+
+def check_unused_orders(docs):
+    for section, order in orders.items():
+        ids = {d["id"] for d in docs if d["section"] == section}
+        for doc_id in order:
+            if doc_id not in ids:
+                warnings.append(f"{ORDER_PATH.relative_to(ROOT).as_posix()}: {section}의 '{doc_id}'에 해당하는 문서가 없습니다.")
+
+
+def load_colors():
+    """인물 테마색을 한 파일에서 읽는다. 인물 문서에는 색을 적지 않는다."""
+    file, data = read_settings(COLORS_PATH, "'id: \"#RRGGBB 색상명\"'")
     for cid, color in data.items():
         match = THEME_COLOR.fullmatch(color) if isinstance(color, str) else None
         colors[cid] = match.groups() if match else (None, None)
-        if not match:
+        if not match and color is not None:  # 값을 비워 두면 색이 없는 인물이다.
             errors.append(f"{file}: '{cid}' 값은 \"#RRGGBB 색상명\" 형식이어야 합니다. 따옴표로 감쌌는지 확인하세요.")
 
 
@@ -118,15 +150,22 @@ def load_section(section, drafts):
             (drafts if doc["meta"]["status"] == "draft" else docs).append(doc)
     if section == "characters":
         docs.sort(key=lambda d: group_key(d, CHARACTER_CATEGORIES, "category"))
+    if section == "relations":
+        docs.sort(key=order_key)
     if section == "timeline":
         docs.sort(key=lambda d: group_key(d, ERAS, "era"))
     return docs
 
 
-def group_key(doc, groups, field):
-    """분류·시간대 순서대로, 그 안에서는 order 순서대로 둔다. order가 없으면 뒤에 온다."""
+def order_key(doc):
+    """order.yaml에 적힌 순서대로 둔다. 적히지 않은 문서는 뒤에 id 순으로 온다."""
     order = doc["meta"].get("order")
-    return groups.index(doc["meta"][field]), order is None, order or 0, doc["id"]
+    return order is None, order or 0, doc["id"]
+
+
+def group_key(doc, groups, field):
+    """분류·시간대 순서대로, 그 안에서는 order.yaml 순서대로 둔다."""
+    return groups.index(doc["meta"][field]), *order_key(doc)
 
 
 def load_doc(path, section):
@@ -149,10 +188,10 @@ def load_doc(path, section):
     if section == "characters":
         if "theme_color" in meta:
             problems.append("'theme_color'는 인물 문서에 쓰지 않습니다. 줄을 지우고 content/colors.yaml에 적으세요.")
-        elif meta.get("id") and meta["id"] not in colors:
-            problems.append(f"content/colors.yaml에 '{meta['id']}'의 테마색이 없습니다.")
-        else:
-            meta["theme_color"], name = colors.get(meta.get("id"), (None, None))
+        else:  # 색이 없으면 필드를 넣지 않는다. 화면이 기본 회색을 쓴다.
+            color, name = colors.get(meta.get("id"), (None, None))
+            if color:
+                meta["theme_color"] = color
             if name:
                 meta["theme_color_name"] = name
     if meta.get("status") == "draft":
@@ -169,8 +208,11 @@ def load_doc(path, section):
         errors.extend(f"{file}: {p}" for p in problems)
         return None
 
+    doc_id = meta.get("id", path.stem)
+    if doc_id in orders.get(section, {}):
+        meta["order"] = orders[section][doc_id]
     return {
-        "id": meta.get("id", path.stem),  # timeline과 au-if는 파일명이 id다.
+        "id": doc_id,  # timeline과 au-if는 파일명이 id다.
         "section": section,
         "file": file,
         "title": meta.get("name") or meta["title"],
@@ -182,6 +224,21 @@ def load_doc(path, section):
 def valid_aliases(meta):
     aliases = meta.get("aliases")
     return isinstance(aliases, list) and all(isinstance(a, str) and a.strip() for a in aliases)
+
+
+def link_problems(links):
+    if not isinstance(links, list) or not all(isinstance(item, dict) for item in links):
+        return ["'links'는 '- target: id' 형식의 목록이어야 합니다."]
+    problems = []
+    for number, item in enumerate(links, 1):
+        for field in ("target", "label"):
+            if not isinstance(item.get(field), str) or not item[field].strip():
+                problems.append(f"links {number}번째 항목의 '{field}' 값이 없거나 문자열이 아닙니다.")
+        if not isinstance(item.get("note"), (str, type(None))):
+            problems.append(f"links {number}번째 항목의 'note' 값은 문자열이어야 합니다. 따옴표로 감싸세요.")
+        for field in item.keys() - {"target", "label", "note"}:
+            problems.append(f"links {number}번째 항목의 '{field}'는 쓸 수 없는 필드입니다.")
+    return problems
 
 
 def validate(meta, section):
@@ -198,8 +255,8 @@ def validate(meta, section):
     members = meta.get("members")
     if members and not (isinstance(members, list) and all(isinstance(m, str) for m in members)):
         problems.append("'members'는 [id, id] 형식의 목록이어야 합니다.")
-    if section in ("characters", "timeline") and meta.get("order") is not None and type(meta["order"]) is not int:
-        problems.append("'order' 값은 정수여야 합니다.")
+    if "order" in meta:
+        problems.append("'order'는 문서에 쓰지 않습니다. 줄을 지우고 content/order.yaml에서 순서를 정하세요.")
     if section == "timeline" and not isinstance(meta.get("major"), (bool, type(None))):
         problems.append("'major' 값은 true 또는 false여야 합니다.")
     if section in PUBLIC_SECTIONS and "secret_exists" in meta:
@@ -209,6 +266,11 @@ def validate(meta, section):
             problems.append("'aliases'는 인물 문서에만 쓸 수 있습니다.")
         elif not valid_aliases(meta):
             problems.append("'aliases'는 [별칭, 별칭] 형식의 목록이어야 합니다.")
+    if meta.get("links") is not None:
+        if section != "characters":
+            problems.append("'links'는 인물 문서에만 쓸 수 있습니다.")
+        else:
+            problems.extend(link_problems(meta["links"]))
     return problems
 
 
@@ -239,6 +301,14 @@ def check_references(public, secret, drafts):
         if "members" in meta:
             meta["members"] = [m for m in meta["members"] or []
                                if not is_draft(doc, "members", m, ids["characters"], draft_ids["characters"])]
+        if meta.get("links"):
+            meta["links"] = [item for item in meta["links"]
+                             if not is_draft(doc, "links", item["target"], ids["characters"], draft_ids["characters"])]
+            for item in meta["links"]:
+                if item["target"] == doc["id"]:
+                    errors.append(f"{doc['file']}: links의 target에 자기 자신을 적을 수 없습니다.")
+                elif item["target"] not in ids["characters"]:
+                    errors.append(f"{doc['file']}: links의 '{item['target']}'에 해당하는 인물 문서가 없습니다.")
         if is_draft(doc, "branch_from", meta.get("branch_from"), ids["timeline"], draft_ids["timeline"]):
             del meta["branch_from"]
         if is_draft(doc, "linked_public", meta.get("linked_public"), public_ids, all_draft_ids):
@@ -356,6 +426,7 @@ def render(doc, index, draft_index, secret_index=None):
     extension = ArchiveExtension(doc, index, draft_index, secret_index)
     md = markdown.Markdown(extensions=[
         "tables", "fenced_code", "md_in_html",
+        "nl2br",  # 문단 안의 줄바꿈을 적은 그대로 보여 준다.
         TocExtension(slugify=slugify_unicode, toc_depth="2-3"),
         extension,
     ])
@@ -411,12 +482,14 @@ def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
+    load_orders()
     load_colors()
     public_drafts, secret_drafts = [], []
     public = [d for s in PUBLIC_SECTIONS for d in load_section(s, public_drafts)]
     secret = [d for s in SECRET_SECTIONS for d in load_section(s, secret_drafts)]
     if not errors:  # 읽지 못한 문서가 있으면 그 문서를 가리키는 곳마다 오류가 나므로 건너뛴다.
         check_references(public, secret, public_drafts)
+        check_unused_orders(public + public_drafts)
         check_unused_colors([d for d in public + public_drafts if d["section"] == "characters"])
     check_unread_files(PUBLIC_SECTIONS + SECRET_SECTIONS)
 
